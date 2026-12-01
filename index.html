@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Library Grind — 60-Day Exam Mode</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            wine: {
+              bg: '#120409',
+              surface: '#1f0710',
+              card: '#2c0b18',
+              border: '#59122c',
+              crimson: '#e11d48',
+              rose: '#f3c6a5',
+              cream: '#fbf3f5',
+              emerald: '#10b981',
+              cyan: '#5efce8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0205;
+      color: #fbf3f5;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Mobile-first App Shell */
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at top center, #2c0b18 0%, #120409 55%, #0e0307 100%);
+      position: relative;
+      margin: 0 auto;
+      padding-bottom: 112px;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        background: radial-gradient(circle at 50% 15%, #2c0b18 0%, #090204 75%);
+        padding: 18px 0;
+      }
+      .app-shell {
+        max-width: 430px;
+        min-height: calc(100vh - 36px);
+        border-radius: 36px;
+        border: 1px solid rgba(243, 198, 165, 0.16);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 42px rgba(225, 29, 72, 0.22);
+        overflow: hidden;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Elevated Glassmorphic Deep Wine Cards */
+    .wine-glass {
+      background: linear-gradient(145deg, rgba(44, 11, 24, 0.72), rgba(31, 7, 16, 0.94));
+      border: 1px solid rgba(89, 18, 44, 0.85);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(12px);
+    }
+
+    .wine-hero {
+      background: linear-gradient(135deg, #59122c 0%, #2c0b18 55%, #1f0710 100%);
+      border: 1px solid rgba(243, 198, 165, 0.28);
+      box-shadow: 0 14px 36px rgba(225, 29, 72, 0.24);
+    }
+
+    .exam-hero {
+      background: linear-gradient(135deg, #4b0d24 0%, #1f0710 60%, #14040a 100%);
+      border: 1px solid rgba(243, 198, 165, 0.32);
+      box-shadow: 0 12px 32px rgba(225, 29, 72, 0.25), inset 0 1px 0 rgba(243, 198, 165, 0.16);
+    }
+
+    /* Floating Pill Bottom Navigation Bar with Neon Cyan Bell-Curve */
+    .nav-wrapper {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 406px;
+      z-index: 50;
+    }
+
+    .nav-pill {
+      position: relative;
+      height: 74px;
+      border-radius: 9999px;
+      background: rgba(18, 4, 9, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(243, 198, 165, 0.18);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .nav-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .nav-items {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 100%;
+      align-items: center;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: rgba(251, 243, 245, 0.56);
+      cursor: pointer;
+      transition: color 0.25s ease, transform 0.2s ease;
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .nav-btn:active { transform: scale(0.92); }
+    .nav-btn.active { color: #fbf3f5; }
+
+    .nav-btn.active .nav-icon {
+      color: #ffffff;
+      filter: drop-shadow(0 0 8px rgba(94, 252, 232, 0.8));
+      transform: translateY(-2px);
+    }
+
+    .nav-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #5efce8;
+      box-shadow: 0 0 8px #5efce8, 0 0 14px #5efce8;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nav-btn.active .nav-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    /* Scratch Card Styling */
+    .scratch-container {
+      position: relative;
+      width: 100%;
+      height: 164px;
+      border-radius: 22px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      border: 2px solid rgba(243, 198, 165, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), inset 0 0 24px rgba(243, 198, 165, 0.14);
+    }
+
+    .scratch-prize-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      background: radial-gradient(circle at center, #4c0f26 0%, #1f0710 78%);
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      transition: opacity 0.45s ease;
+    }
+
+    /* Animations */
+    @keyframes firePulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.6)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 18px rgba(251, 146, 60, 0.92)); }
+    }
+    .fire-anim { animation: firePulse 2.2s ease-in-out infinite; display: inline-block; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-view { animation: fadeSlideUp 0.25s ease-out; }
+  </style>
+</head>
+<body>
+
+  <!-- Full-screen Confetti Overlay Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[95]"></canvas>
+
+  <!-- ==================== STANDALONE LIVE WIDGET MODE (?widget=1) ==================== -->
+  <div id="widgetModeShell" class="hidden min-h-screen w-full flex items-center justify-center p-4 bg-[#120409]">
+    <div class="w-full max-w-[380px] wine-hero rounded-[32px] p-5 border border-[#f3c6a5]/30 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#f3c6a5] flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#10b981] animate-pulse"></span>
+          <span id="widgetExamTitle">60-DAY EXAM MODE</span>
+        </span>
+        <span id="widgetTodayStatus" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/35">
+          ACTIVE
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-[#120409]/75 rounded-2xl p-3.5 border border-[#f3c6a5]/20 text-center">
+          <p class="text-[10px] font-bold uppercase text-[#f3c6a5]/75">Current Streak</p>
+          <div class="flex items-center justify-center gap-1 mt-1">
+            <span class="text-2xl fire-anim">🔥</span>
+            <span id="widgetStreakNum" class="text-4xl font-black text-white">0</span>
+          </div>
+          <p class="text-[10px] text-[#fbf3f5]/65 mt-0.5">DAYS UNBROKEN</p>
+        </div>
+
+        <div class="bg-[#120409]/75 rounded-2xl p-3.5 border border-[#f3c6a5]/20 text-center">
+          <p class="text-[10px] font-bold uppercase text-[#f3c6a5]/75">Exam In</p>
+          <div class="mt-1">
+            <span id="widgetExamDays" class="text-4xl font-black text-[#f3c6a5]">60</span>
+          </div>
+          <p id="widgetExamHMS" class="text-[10px] font-mono text-[#5efce8] mt-0.5">00h 00m 00s</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between bg-[#120409]/65 rounded-2xl px-3.5 py-2.5 border border-white/10 text-xs">
+        <span class="text-[#fbf3f5]/75">Today: <strong id="widgetTodayHours" class="text-[#10b981]">0h 0m</strong></span>
+        <span id="widgetRankTitle" class="font-bold text-[#f3c6a5]">Lvl 1 • Beginner</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="exitWidgetModeAndCheckIn()" class="py-2.5 rounded-xl bg-[#e11d48] border border-[#f3c6a5]/35 text-white text-xs font-bold active:scale-95 transition">
+          📍 Quick Check-In
+        </button>
+        <button onclick="toggleWidgetMode(false)" class="py-2.5 rounded-xl bg-[#120409]/80 border border-[#5efce8]/35 text-[#5efce8] text-xs font-bold active:scale-95 transition">
+          Open Full App
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN FULL APP SHELL ==================== -->
+  <div class="app-shell" id="appShell">
+
+    <!-- ==================== TOP CURVED HEADER ==================== -->
+    <header class="relative bg-gradient-to-b from-[#3b0b1d] via-[#1f0710] to-[#16040b] px-4 pt-5 pb-4 rounded-b-[28px] border-b border-[#59122c] shadow-lg">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-[#f3c6a5]/85 flex items-center gap-1.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]"></span>
+            60-DAY EXAM MODE
+          </p>
+          <h1 class="text-[21px] font-extrabold tracking-tight text-[#fbf3f5] leading-tight mt-0.5">
+            Library Grind
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Sound ON/OFF Toggle -->
+          <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects" class="w-10 h-10 rounded-full bg-[#120409]/80 border border-[#f3c6a5]/30 flex items-center justify-center text-base shadow active:scale-90 transition">
+            🔊
+          </button>
+
+          <!-- Circular Level Badge -->
+          <button onclick="switchTab('rewards')" class="relative flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-[#e11d48] to-[#2c0b18] border-2 border-[#f3c6a5]/60 shadow-[0_0_16px_rgba(243,198,165,0.22)] active:scale-95 transition">
+            <div class="text-center leading-none">
+              <span class="block text-[8px] font-bold uppercase text-[#f3c6a5]">LVL</span>
+              <span id="headerLevelNum" class="text-sm font-black text-white">1</span>
+            </div>
+            <span id="headerActiveDot" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#10b981] border-2 border-[#1f0710] animate-pulse"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Status Pill -->
+      <button onclick="switchTab('checkin')" class="mt-3 w-full flex items-center justify-between gap-2 bg-[#120409]/80 hover:bg-[#120409] border border-[#59122c] rounded-full px-3.5 py-2 transition active:scale-[0.99]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-6 h-6 rounded-full bg-[#4a1026] flex items-center justify-center shrink-0 text-[#f3c6a5]">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/>
+              <circle cx="12" cy="11" r="2.2"/>
+            </svg>
+          </div>
+          <p id="gpsPillText" class="text-xs font-semibold text-[#fbf3f5] truncate">Ready for Check-In • Tap to Start</p>
+        </div>
+        <span id="gpsPillBadge" class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/35">
+          READY
+        </span>
+      </button>
+    </header>
+
+    <!-- ==================== HORIZONTAL QUICK-STAT PILLS ==================== -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar px-4 pt-3 pb-1">
+      <div class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1f0710] border border-[#59122c] text-xs font-semibold">
+        <span>👑</span>
+        <span id="pillRankTitle" class="text-[#fbf3f5]">Desk Rookie</span>
+      </div>
+      <div class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1f0710] border border-[#59122c] text-xs font-semibold">
+        <span class="text-[#5efce8]">⚡</span>
+        <span id="pillXpText" class="text-[#fbf3f5]">0 XP</span>
+      </div>
+      <div class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1f0710] border border-[#59122c] text-xs font-semibold">
+        <span>🛡️</span>
+        <span id="pillShieldText" class="text-[#fbf3f5]">1 Shield</span>
+      </div>
+      <div class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#2c0b18] border border-[#10b981]/35 text-xs font-bold">
+        <span class="text-[#10b981]">🔥</span>
+        <span id="pillMultiplierText" class="text-[#10b981]">0.5x Today</span>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="px-4 pt-3 space-y-4">
+
+      <!-- ==================== TAB 1: HOME ==================== -->
+      <section id="tab-home" class="tab-view space-y-4">
+
+        <!-- 60-DAY EXAM COUNTDOWN BANNER -->
+        <div class="exam-hero rounded-3xl p-4 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#e11d48]/25 blur-2xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between gap-2 relative z-10">
+            <div class="min-w-0">
+              <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-widest text-[#f3c6a5]">
+                🎯 EXAM COUNTDOWN
+              </span>
+              <h2 id="examTitleDisplay" class="text-sm font-extrabold text-white truncate mt-0.5">Target Exam — 60-Day Sprint</h2>
+            </div>
+            <button onclick="openExamModal()" class="shrink-0 px-2.5 py-1 rounded-full bg-[#120409]/75 border border-[#f3c6a5]/30 text-[10px] font-bold text-[#f3c6a5] active:scale-95 transition">
+              ✏️ Edit Date
+            </button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 my-3 relative z-10">
+            <div class="bg-[#120409]/80 rounded-2xl py-2 text-center border border-[#f3c6a5]/20">
+              <div id="cdDays" class="text-2xl font-black text-[#f3c6a5] font-mono leading-none">60</div>
+              <div class="text-[9px] font-bold uppercase text-[#fbf3f5]/60 mt-1">Days</div>
+            </div>
+            <div class="bg-[#120409]/80 rounded-2xl py-2 text-center border border-[#59122c]">
+              <div id="cdHours" class="text-2xl font-black text-white font-mono leading-none">00</div>
+              <div class="text-[9px] font-bold uppercase text-[#fbf3f5]/60 mt-1">Hours</div>
+            </div>
+            <div class="bg-[#120409]/80 rounded-2xl py-2 text-center border border-[#59122c]">
+              <div id="cdMins" class="text-2xl font-black text-white font-mono leading-none">00</div>
+              <div class="text-[9px] font-bold uppercase text-[#fbf3f5]/60 mt-1">Mins</div>
+            </div>
+            <div class="bg-[#120409]/80 rounded-2xl py-2 text-center border border-[#5efce8]/25">
+              <div id="cdSecs" class="text-2xl font-black text-[#5efce8] font-mono leading-none">00</div>
+              <div class="text-[9px] font-bold uppercase text-[#fbf3f5]/60 mt-1">Secs</div>
+            </div>
+          </div>
+
+          <div class="relative z-10">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span id="examDayProgressText" class="font-bold text-[#f3c6a5]">Day 1 of 60</span>
+              <span id="examTargetDateText" class="text-[#fbf3f5]/65 text-[10px]">--</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#120409]/85 overflow-hidden border border-[#59122c]">
+              <div id="examProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#e11d48] via-[#f3c6a5] to-[#10b981] transition-all duration-500" style="width: 2%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STREAK, LEVEL & PIN TO HOME SCREEN CARD -->
+        <div class="wine-hero rounded-3xl p-4 relative overflow-hidden">
+          <div class="flex items-start justify-between gap-2 relative z-10">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#120409]/65 text-[#f3c6a5] border border-[#f3c6a5]/20">
+                  Streak System
+                </span>
+                <span id="todayCompleteBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
+                  ✓ Today Done
+                </span>
+              </div>
+
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="text-4xl fire-anim">🔥</span>
+                <span id="homeStreakCount" class="text-5xl font-black tracking-tight text-white">0</span>
+                <div class="leading-tight">
+                  <span class="block text-xs font-extrabold text-[#f3c6a5]">DAYS</span>
+                  <span class="block text-[10px] text-[#fbf3f5]/60">Best: <strong id="homeBestStreak" class="text-white">0</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pin to Phone Home Screen Button -->
+            <button onclick="openPinModal()" class="shrink-0 flex flex-col items-center justify-center bg-[#120409]/75 hover:bg-[#120409] border border-[#5efce8]/45 rounded-2xl px-3 py-2 text-center active:scale-95 transition shadow-[0_0_14px_rgba(94,252,232,0.18)]">
+              <span class="text-base">📲</span>
+              <span class="text-[10px] font-extrabold text-[#5efce8] leading-tight mt-0.5">Pin to Phone<br/>Home Screen</span>
+            </button>
+          </div>
+
+          <!-- Level + Title + XP Bar -->
+          <div class="mt-4 relative z-10">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-bold text-[#f3c6a5]">
+                Lvl <span id="homeLevelNum">1</span> • <span id="homeLevelTitle">Beginner</span>
+              </span>
+              <span class="text-[11px] font-semibold text-[#fbf3f5]/75">
+                <span id="homeXpCurrent">0</span> / <span id="homeXpNext">300</span> XP
+              </span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#120409]/80 overflow-hidden border border-[#59122c]">
+              <div id="homeXpBar" class="h-full rounded-full bg-gradient-to-r from-[#e11d48] via-[#f3c6a5] to-[#5efce8] transition-all duration-500" style="width: 10%"></div>
+            </div>
+            <div class="flex items-center justify-between mt-2 text-[11px] text-[#fbf3f5]/70">
+              <span>🛡️ Shields: <strong id="homeShieldCount" class="text-[#5efce8]">1</strong></span>
+              <span id="homeBuffTag" class="hidden text-[#10b981] font-bold">⚡ 2x Next Shift Active</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TODAY'S MULTI-SHIFT SUMMARY & STAY-TIME MULTIPLIER -->
+        <div class="wine-glass rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-[#fbf3f5]">Today's Multi-Shift Summary</h3>
+              <p class="text-[11px] text-[#fbf3f5]/65">Net Study Today: <span id="todayTotalTimeText" class="text-[#10b981] font-bold">0h 0m</span></p>
+            </div>
+            <span id="multiplierBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#4a1026] text-[#10b981] border border-[#10b981]/35">
+              0.5x Warmup
+            </span>
+          </div>
+
+          <!-- Multiplier Progress Bar -->
+          <div>
+            <div class="w-full h-2.5 rounded-full bg-[#120409] overflow-hidden border border-[#59122c]">
+              <div id="multiplierBar" class="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-[#10b981] transition-all duration-500" style="width: 10%"></div>
+            </div>
+            <div class="grid grid-cols-5 gap-1 mt-1.5 text-center text-[9px] font-semibold">
+              <div id="tier-0" class="text-[#fbf3f5]/45">&lt;2h<br>0.5x</div>
+              <div id="tier-1" class="text-[#fbf3f5]/45">2-4h<br>1x</div>
+              <div id="tier-2" class="text-[#fbf3f5]/45">4-6h<br>1.5x</div>
+              <div id="tier-3" class="text-[#fbf3f5]/45">6-8h<br>2x</div>
+              <div id="tier-4" class="text-[#fbf3f5]/45">8h+<br>3x Legend</div>
+            </div>
+          </div>
+
+          <div id="todayShiftsList" class="space-y-2"></div>
+
+          <button onclick="switchTab('checkin')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#e11d48] to-[#9f1239] border border-[#f3c6a5]/30 text-white font-bold text-xs shadow-lg active:scale-[0.98] transition">
+            📍 Open Check-In / Live Session
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: GREEN HEATMAP CALENDAR ==================== -->
+      <section id="tab-heatmap" class="tab-view hidden space-y-4">
+        <div class="wine-glass rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-[#fbf3f5]">Green Heatmap</h2>
+              <p class="text-[11px] text-[#fbf3f5]/60">Tap any date for shift details</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-full bg-[#120409]/80 border border-[#59122c] flex items-center justify-center text-[#f3c6a5] active:scale-90 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <span id="calendarMonthLabel" class="text-xs font-bold text-white min-w-[90px] text-center">Dec 2026</span>
+              <button onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-full bg-[#120409]/80 border border-[#59122c] flex items-center justify-center text-[#f3c6a5] active:scale-90 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-[#f3c6a5]/70 mb-2">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+
+          <div id="heatmapGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-[#59122c] text-[10px] text-[#fbf3f5]/70">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#450a1e] border border-rose-500/35"></span> Missed</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#065f46]"></span> &lt;2h</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#10b981]"></span> 2-6h</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#34d399] shadow-[0_0_6px_#10b981]"></span> 6h+</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span> Frozen</span>
+          </div>
+        </div>
+
+        <!-- Selected Day Breakdown Drawer -->
+        <div class="wine-glass rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider font-bold text-[#f3c6a5]">Selected Date</p>
+              <h3 id="selectedDateTitle" class="text-sm font-extrabold text-white">Today</h3>
+            </div>
+            <span id="selectedDateXpBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#120409]/80 text-[#10b981] border border-[#10b981]/30">
+              0 XP
+            </span>
+          </div>
+          <div id="selectedDateShifts" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: CHECK-IN / 10-MIN WARMUP & MULTI-SHIFT ==================== -->
+      <section id="tab-checkin" class="tab-view hidden space-y-4">
+        <div class="wine-hero rounded-3xl p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span id="sessionStatusDot" class="w-2.5 h-2.5 rounded-full bg-[#f3c6a5]/40"></span>
+              <h2 class="text-base font-extrabold text-white">Multi-Shift Check-In</h2>
+            </div>
+            <span id="sessionPhaseBadge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#120409]/70 text-[#f3c6a5] border border-[#f3c6a5]/20">
+              Idle
+            </span>
+          </div>
+
+          <!-- IDLE STATE -->
+          <div id="sessionIdleView" class="text-center space-y-4">
+            <p class="text-xs text-[#fbf3f5]/75 leading-relaxed">
+              Come anytime (Morning, Afternoon, or Night). After entry, a <strong class="text-[#f3c6a5]">10-minute anti-cheat warmup</strong> runs before your Net Study Timer starts.
+            </p>
+            <div class="space-y-2.5">
+              <button onclick="handleCheckInAttempt(false)" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#e11d48] to-[#9f1239] text-white font-bold text-sm shadow-[0_8px_24px_rgba(225,29,72,0.45)] border border-[#f3c6a5]/30 active:scale-[0.98] transition">
+                📍 Check In to Library (Start Shift)
+              </button>
+              <button onclick="handleCheckInAttempt(true)" class="w-full py-2.5 px-4 rounded-2xl bg-[#120409]/75 border border-[#5efce8]/35 text-[#5efce8] font-bold text-xs active:scale-[0.98] transition">
+                🛰️ Check In with GPS Verification
+              </button>
+            </div>
+          </div>
+
+          <!-- WARMUP STATE (10:00 Countdown) -->
+          <div id="sessionWarmupView" class="hidden text-center space-y-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+              Anti-Cheat Warmup Countdown
+            </p>
+            <div id="warmupCountdownDisplay" class="text-5xl font-black tracking-wider text-amber-300 font-mono">
+              09:59
+            </div>
+            <p class="text-xs text-[#fbf3f5]/75">
+              Entry Time: <strong id="warmupEntryTime" class="text-white">--:--</strong> • Net Study Timer starts at 00:00.
+            </p>
+            <div class="w-full h-2.5 rounded-full bg-[#120409] overflow-hidden">
+              <div id="warmupProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-[#f3c6a5] transition-all duration-1000" style="width: 5%"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button onclick="skipWarmupForTesting()" class="py-2.5 px-3 rounded-xl bg-[#4a1026] border border-[#5efce8]/40 text-[#5efce8] text-xs font-bold active:scale-95 transition">
+                ⚡ Skip 10m (Test)
+              </button>
+              <button onclick="handleExitLibrary()" class="py-2.5 px-3 rounded-xl bg-[#120409]/80 border border-rose-500/45 text-rose-300 text-xs font-bold active:scale-95 transition">
+                Exit (0m Net)
+              </button>
+            </div>
+          </div>
+
+          <!-- ACTIVE NET STUDY TIMER -->
+          <div id="sessionActiveView" class="hidden text-center space-y-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#10b981]">
+              Net Study Timer Running
+            </p>
+            <div id="studyTimerDisplay" class="text-5xl font-black tracking-wider text-[#10b981] font-mono drop-shadow-[0_0_12px_rgba(16,185,129,0.5)]">
+              00:00:00
+            </div>
+            <p class="text-xs text-[#fbf3f5]/75">
+              Entry: <strong id="activeEntryTime" class="text-white">--:--</strong> • Est. Shift XP: <strong id="activeEstXp" class="text-[#f3c6a5]">+25 XP</strong>
+            </p>
+            <button onclick="handleExitLibrary()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-700 to-[#9f1239] border border-[#f3c6a5]/35 text-white font-bold text-sm shadow-lg active:scale-[0.98] transition">
+              🚪 Exit Library / End Shift
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick GPS Info Card -->
+        <div class="wine-glass rounded-3xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-white">Library GPS Coordinates</p>
+            <p id="checkinGpsCoords" class="text-[11px] text-[#fbf3f5]/65 mt-0.5">Not set yet — tap Capture in History tab</p>
+          </div>
+          <button onclick="captureCurrentGPS()" class="shrink-0 px-3 py-2 rounded-xl bg-[#5efce8]/15 border border-[#5efce8]/40 text-[#5efce8] text-xs font-bold active:scale-95 transition">
+            📍 Capture
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: REWARDS (SPIN WHEEL + SCRATCH CARD + BADGES) ==================== -->
+      <section id="tab-rewards" class="tab-view hidden space-y-4">
+
+        <!-- 1. EXAM-FOCUSED MYSTERY SPIN WHEEL (WITH REALISTIC TICK & FANFARE AUDIO) -->
+        <div class="wine-glass rounded-3xl p-4 text-center relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2 text-left">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Exam Mystery Spin</h2>
+              <p class="text-[11px] text-[#fbf3f5]/65">Mechanical peg ticks &amp; win fanfare 🔊</p>
+            </div>
+            <span id="spinStatusBadge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/35">
+              1 FREE SPIN
+            </span>
+          </div>
+
+          <div class="relative mx-auto w-[252px] h-[252px] my-3 flex items-center justify-center">
+            <!-- Top Pointer -->
+            <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20">
+              <svg class="w-7 h-7 text-[#5efce8] drop-shadow-[0_0_8px_#5efce8]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21L4 6h16L12 21z"/>
+              </svg>
+            </div>
+
+            <canvas id="spinWheelCanvas" width="520" height="520" class="w-full h-full rounded-full shadow-[0_0_32px_rgba(225,29,72,0.45)] border-4 border-[#f3c6a5]/60"></canvas>
+
+            <div class="absolute w-12 h-12 rounded-full bg-gradient-to-br from-[#e11d48] to-[#1f0710] border-2 border-[#f3c6a5] flex items-center justify-center shadow-lg z-10 text-[11px] font-black text-[#f3c6a5]">
+              SPIN
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-2">
+            <button id="spinBtn" onclick="spinMysteryWheel(false)" class="col-span-2 py-3 rounded-2xl bg-gradient-to-r from-[#e11d48] to-[#9f1239] border border-[#f3c6a5]/35 text-white font-bold text-xs shadow-lg active:scale-[0.98] transition disabled:opacity-45">
+              🎡 Daily Free Spin
+            </button>
+            <button id="testSpinBtn" onclick="spinMysteryWheel(true)" class="py-3 rounded-2xl bg-[#120409]/80 border border-[#5efce8]/40 text-[#5efce8] font-bold text-xs active:scale-[0.98] transition">
+              🔊 Test Spin
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. INTERACTIVE "SCRATCH & WIN" SUPPLY DROP CARD (WITH FOIL SCRATCHING & JACKPOT AUDIO) -->
+        <div class="wine-hero rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Scratch &amp; Win Supply Drop</h2>
+              <p class="text-[11px] text-[#fbf3f5]/70">Rub the rose-gold foil to reveal prize 🔊</p>
+            </div>
+            <span id="scratchPctBadge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#120409]/70 text-[#f3c6a5] border border-[#f3c6a5]/30">
+              0% Scratched
+            </span>
+          </div>
+
+          <!-- Interactive Canvas Scratch Card -->
+          <div class="scratch-container" id="scratchContainer">
+            <div class="scratch-prize-layer">
+              <div id="scratchPrizeEmoji" class="text-4xl mb-1">🛡️</div>
+              <p id="scratchPrizeTag" class="text-[10px] font-extrabold uppercase tracking-widest text-[#5efce8]">SUPPLY DROP PRIZE</p>
+              <h3 id="scratchPrizeTitle" class="text-lg font-black text-white mt-0.5">Streak Freeze Shield</h3>
+              <p id="scratchPrizeDesc" class="text-[11px] text-[#fbf3f5]/75 mt-0.5">Protects your streak on emergency days!</p>
+            </div>
+            <canvas id="scratchCanvas"></canvas>
+          </div>
+
+          <!-- 5-Day Streak Supply Drop Tracker + New Card Button -->
+          <div class="flex items-center justify-between gap-2 bg-[#120409]/65 rounded-2xl p-3 border border-[#59122c]">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between text-[10px] mb-1">
+                <span class="font-bold text-[#f3c6a5]">5-Day Streak Drop</span>
+                <span id="crateProgressText" class="font-bold text-white">0 / 5 Days</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#2c0b18] overflow-hidden">
+                <div id="crateProgressBar" class="h-full bg-gradient-to-r from-[#f3c6a5] to-[#10b981]" style="width: 40%"></div>
+              </div>
+            </div>
+            <button onclick="resetScratchCard(true)" class="shrink-0 px-3 py-2 rounded-xl bg-[#5efce8] text-[#120409] font-extrabold text-[11px] active:scale-95 transition">
+              ✨ New Card (Test)
+            </button>
+          </div>
+
+          <!-- Streak Freeze Shield Inventory -->
+          <div class="flex items-center justify-between bg-[#120409]/55 rounded-2xl p-3 border border-[#5efce8]/20">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🛡️</span>
+              <div>
+                <p class="text-xs font-bold text-white">Freeze Shields: <span id="inventoryShields" class="text-[#5efce8]">1</span></p>
+                <p class="text-[10px] text-[#fbf3f5]/65">Won from Scratch Supply Drops</p>
+              </div>
+            </div>
+            <button onclick="useStreakFreezeShield()" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#5efce8]/15 border border-[#5efce8]/40 text-[#5efce8] text-[11px] font-bold active:scale-95 transition">
+              Use Today
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. SECRET ACHIEVEMENT BADGES -->
+        <div class="wine-glass rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Secret Badges</h2>
+              <p class="text-[11px] text-[#fbf3f5]/60">Unlock hidden library milestones</p>
+            </div>
+            <span id="badgeCountText" class="text-xs font-bold text-[#f3c6a5]">0 / 6</span>
+          </div>
+          <div id="badgesGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 5: HISTORY, GPS & MACRODROID SYNC ==================== -->
+      <section id="tab-history" class="tab-view hidden space-y-4">
+
+        <!-- GPS & MacroDroid Settings Card -->
+        <div class="wine-glass rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-white">GPS &amp; MacroDroid Sync</h2>
+              <p class="text-[11px] text-[#fbf3f5]/60">Geofence radius + Google Sheets webhook</p>
+            </div>
+            <button onclick="captureCurrentGPS()" class="px-3 py-1.5 rounded-xl bg-[#5efce8]/15 border border-[#5efce8]/40 text-[#5efce8] text-[11px] font-bold active:scale-95 transition">
+              📍 Capture GPS
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-[#f3c6a5]/80 mb-1">Latitude</label>
+              <input id="inputLat" type="number" step="any" placeholder="25.2425" class="w-full rounded-xl bg-[#120409] border border-[#59122c] px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#5efce8]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-[#f3c6a5]/80 mb-1">Longitude</label>
+              <input id="inputLng" type="number" step="any" placeholder="86.6789" class="w-full rounded-xl bg-[#120409] border border-[#59122c] px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#5efce8]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-[#f3c6a5]/80 mb-1">Radius (m)</label>
+              <input id="inputRadius" type="number" value="100" class="w-full rounded-xl bg-[#120409] border border-[#59122c] px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#5efce8]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold text-[#f3c6a5]/80 mb-1">Google Apps Script Webhook URL</label>
+            <input id="inputScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl bg-[#120409] border border-[#59122c] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#5efce8]" />
+          </div>
+
+          <div class="bg-[#120409]/70 rounded-2xl p-3 border border-[#59122c] text-[10px] text-[#fbf3f5]/75 space-y-1">
+            <p class="font-bold text-[#f3c6a5]">MacroDroid HTTP GET Triggers:</p>
+            <p class="font-mono break-all text-[#5efce8]">• Enter Library: [SCRIPT_URL]?action=mark</p>
+            <p class="font-mono break-all text-[#5efce8]">• Exit Library: [SCRIPT_URL]?action=exit</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="saveSettings()" class="py-2 rounded-xl bg-[#e11d48] border border-[#f3c6a5]/30 text-white text-xs font-bold active:scale-95 transition">
+              Save Settings
+            </button>
+            <button onclick="copyMacroDroidSnippet()" class="py-2 rounded-xl bg-[#1f0710] border border-[#5efce8]/35 text-[#5efce8] text-xs font-bold active:scale-95 transition">
+              📋 Copy URLs
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="loadDemoData()" class="py-2 rounded-xl bg-[#120409] border border-[#10b981]/35 text-[#10b981] text-xs font-bold active:scale-95 transition">
+              Load Demo Data
+            </button>
+            <button onclick="resetAllData()" class="py-2 rounded-xl bg-[#120409] border border-rose-500/35 text-rose-300 text-xs font-bold active:scale-95 transition">
+              Reset Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Chronological Shift History -->
+        <div class="wine-glass rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">Entry &amp; Exit Logs</h2>
+              <p class="text-[11px] text-[#fbf3f5]/60">All shifts grouped by date</p>
+            </div>
+            <span id="historyTotalDays" class="text-[11px] font-bold text-[#f3c6a5]">0 Days</span>
+          </div>
+          <div id="historyLogsContainer" class="space-y-3"></div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ==================== FLOATING PILL BOTTOM NAV BAR ==================== -->
+    <div class="nav-wrapper">
+      <nav class="nav-pill" id="navPill">
+        <svg class="nav-svg" viewBox="0 0 500 74" preserveAspectRatio="none">
+          <defs>
+            <filter id="neonGlow" x="-20%" y="-40%" width="140%" height="180%">
+              <feGaussianBlur stdDeviation="3.5" result="blur1" />
+              <feGaussianBlur stdDeviation="7" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <linearGradient id="curveFillGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5efce8" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#5efce8" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <path id="navCurveFill" d="" fill="url(#curveFillGrad)" />
+          <path id="navCurveStroke" d="" fill="none" stroke="#5efce8" stroke-width="2.6" stroke-linecap="round" filter="url(#neonGlow)" />
+        </svg>
+
+        <div class="nav-items">
+          <button class="nav-btn active" data-tab="home" data-index="0" onclick="switchTab('home')">
+            <svg class="nav-icon w-5 h-5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/>
+            </svg>
+            <span class="nav-dot"></span>
+            <span class="nav-label">Home</span>
+          </button>
+
+          <button class="nav-btn" data-tab="heatmap" data-index="1" onclick="switchTab('heatmap')">
+            <svg class="nav-icon w-5 h-5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="17" rx="2.5"/>
+              <path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/>
+            </svg>
+            <span class="nav-dot"></span>
+            <span class="nav-label">Heatmap</span>
+          </button>
+
+          <button class="nav-btn" data-tab="checkin" data-index="2" onclick="switchTab('checkin')">
+            <svg class="nav-icon w-6 h-6 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/>
+            </svg>
+            <span class="nav-dot"></span>
+            <span id="navCenterLabel" class="nav-label">Check-In</span>
+          </button>
+
+          <button class="nav-btn" data-tab="rewards" data-index="3" onclick="switchTab('rewards')">
+            <svg class="nav-icon w-5 h-5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8m16 0H4m16 0V8a1 1 0 00-1-1H5a1 1 0 00-1 1v4m8-5v14m0-14c-1.5-3-5-3-5 0s3.5 0 5 0zm0 0c1.5-3 5-3 5 0s-3.5 0-5 0z"/>
+            </svg>
+            <span class="nav-dot"></span>
+            <span class="nav-label">Rewards</span>
+            <span id="rewardsNotifDot" class="absolute top-2.5 right-4 w-2.5 h-2.5 rounded-full bg-orange-500 border border-[#120409]"></span>
+          </button>
+
+          <button class="nav-btn" data-tab="history" data-index="4" onclick="switchTab('history')">
+            <svg class="nav-icon w-5 h-5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="nav-dot"></span>
+            <span class="nav-label">History</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- ==================== MODAL: EDIT EXAM DATE ==================== -->
+    <div id="examModal" class="hidden fixed inset-0 z-[75] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[360px] wine-hero rounded-3xl p-5 border border-[#f3c6a5]/30 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white">Edit Exam Countdown</h3>
+          <button onclick="closeExamModal()" class="w-7 h-7 rounded-full bg-[#120409]/75 text-[#f3c6a5] font-bold text-xs">✕</button>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-[#f3c6a5] mb-1">Exam Name</label>
+          <input id="editExamTitleInput" type="text" placeholder="e.g. UPSC / NEET / SSC" class="w-full rounded-xl bg-[#120409] border border-[#59122c] px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#5efce8]" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-[#f3c6a5] mb-1">Target Exam Date</label>
+          <input id="editExamDateInput" type="date" class="w-full rounded-xl bg-[#120409] border border-[#59122c] px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#5efce8]" />
+        </div>
+        <button onclick="saveExamConfig()" class="w-full py-3 rounded-2xl bg-[#5efce8] text-[#120409] font-extrabold text-xs active:scale-95 transition">
+          Save Exam Countdown
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: PIN TO PHONE HOME SCREEN ==================== -->
+    <div id="pinModal" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+      <div class="w-full max-w-[400px] max-h-[88vh] overflow-y-auto wine-hero rounded-3xl p-5 border border-[#5efce8]/35 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-[#5efce8]">WIDGET &amp; WALLPAPER</p>
+            <h3 class="text-base font-extrabold text-white">Pin Streak to Phone Screen</h3>
+          </div>
+          <button onclick="closePinModal()" class="w-8 h-8 rounded-full bg-[#120409]/80 text-[#f3c6a5] font-bold">✕</button>
+        </div>
+
+        <!-- Option 1: Live Widget Mode -->
+        <div class="bg-[#120409]/75 rounded-2xl p-3.5 border border-[#59122c] space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-white">1. Live Widget Mode (?widget=1)</h4>
+            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#5efce8]/15 text-[#5efce8]">LIVE</span>
+          </div>
+          <p class="text-[11px] text-[#fbf3f5]/70 leading-relaxed">
+            Ultra-crisp minimal card showing only Streak, 60-Day Countdown, and Today's Study Hours.
+          </p>
+          <button onclick="toggleWidgetMode(true)" class="w-full py-2.5 rounded-xl bg-[#5efce8] text-[#120409] font-extrabold text-xs active:scale-95 transition">
+            📱 Launch Live Widget Mode
+          </button>
+        </div>
+
+        <!-- Option 2: Download Streak Wallpaper (PNG) -->
+        <div class="bg-[#120409]/75 rounded-2xl p-3.5 border border-[#59122c] space-y-2">
+          <h4 class="text-xs font-extrabold text-white">2. Download Streak Wallpaper (1080×1920 PNG)</h4>
+          <p class="text-[11px] text-[#fbf3f5]/70 leading-relaxed">
+            Generates a high-res Deep Wine phone wallpaper with your live Streak, Exam Days Left, Level/Title &amp; quote.
+          </p>
+          <button onclick="downloadStreakWallpaper()" class="w-full py-2.5 rounded-xl bg-[#e11d48] border border-[#f3c6a5]/35 text-white font-bold text-xs active:scale-95 transition">
+            🖼️ Download Streak Wallpaper (PNG)
+          </button>
+        </div>
+
+        <!-- Option 3: Chrome & MacroDroid Guide -->
+        <div class="bg-[#120409]/75 rounded-2xl p-3.5 border border-[#59122c] space-y-2">
+          <h4 class="text-xs font-extrabold text-white">3. Add to Home Screen &amp; MacroDroid</h4>
+          <ol class="text-[11px] text-[#fbf3f5]/75 list-decimal pl-4 space-y-1">
+            <li>Open hosted URL in Chrome → tap <strong>⋮ Menu → Add to Home screen</strong>.</li>
+            <li>Use <code>?widget=1</code> for a dedicated Streak Widget shortcut.</li>
+            <li>In MacroDroid, trigger HTTP GET <code>?action=mark</code> on Library Geofence Enter.</li>
+          </ol>
+          <button onclick="copyMacroDroidSnippet()" class="w-full py-2 rounded-xl bg-[#1f0710] border border-[#f3c6a5]/30 text-[#f3c6a5] font-bold text-xs active:scale-95 transition">
+            📋 Copy Widget &amp; MacroDroid URLs
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: REWARD CELEBRATION ==================== -->
+    <div id="rewardModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[340px] wine-hero rounded-3xl p-6 text-center border border-[#5efce8]/45 shadow-[0_0_40px_rgba(94,252,232,0.22)]">
+        <div id="rewardModalEmoji" class="text-5xl mb-3">🎉</div>
+        <p id="rewardModalTag" class="text-[10px] font-bold uppercase tracking-widest text-[#5efce8] mb-1">REWARD UNLOCKED</p>
+        <h3 id="rewardModalTitle" class="text-xl font-black text-white mb-2">+150 XP Jackpot</h3>
+        <p id="rewardModalDesc" class="text-xs text-[#fbf3f5]/75 mb-5"></p>
+        <button onclick="closeRewardModal()" class="w-full py-3 rounded-2xl bg-[#5efce8] text-[#120409] font-extrabold text-sm active:scale-95 transition">
+          Awesome!
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] w-[90%] max-w-[380px] pointer-events-none opacity-0 transition-all duration-300 -translate-y-4">
+      <div class="bg-[#1f0710]/95 border border-[#5efce8]/45 text-[#fbf3f5] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 backdrop-blur-md">
+        <span id="toastIcon" class="text-base">✨</span>
+        <span id="toastMsg" class="text-xs font-semibold leading-snug">Notification</span>
+      </div>
+    </div>
+
+    <!-- Offscreen Canvas for High-Res Wallpaper -->
+    <canvas id="wallpaperCanvas" width="1080" height="1920" class="hidden"></canvas>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC & WEB AUDIO ENGINE ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. PROCEDURAL WEB AUDIO API SOUND ENGINE (ZERO EXTERNAL MP3s)
+     *************************************************************************/
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      noiseBuffer: null,
+      scratchNode: null,
+      scratchGain: null,
+      scratchFilter: null,
+      scratchStopTimer: null,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          // Pre-build 2-second white noise buffer for realistic ticks & foil scraping
+          const sampleRate = this.ctx.sampleRate;
+          const length = sampleRate * 2;
+          const buffer = this.ctx.createBuffer(1, length, sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          this.noiseBuffer = buffer;
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      // Crisp mechanical wooden/plastic peg click synchronized to wheel dividers
+      playTick(speedRatio = 1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+
+        // 1) Short high-Q bandpass noise impulse (mechanical snap)
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600 + speedRatio * 900, now);
+        filter.Q.setValueAtTime(5.5, now);
+
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.32, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.025);
+
+        // 2) Soft pitched peg body drop
+        const osc = this.ctx.createOscillator();
+        const oGain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(950 + speedRatio * 350, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.028);
+
+        oGain.gain.setValueAtTime(0.18, now);
+        oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+
+        osc.connect(oGain);
+        oGain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.032);
+      },
+
+      // Bright celebratory fanfare arpeggio (C5 -> E5 -> G5 -> C6)
+      playSpinWin() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+
+        notes.forEach((freq, idx) => {
+          const t = now + idx * 0.095;
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, t);
+          osc2.frequency.setValueAtTime(freq * 2, t); // Shimmer harmonic
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + (idx === 3 ? 0.65 : 0.32));
+
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + 0.68);
+          osc2.stop(t + 0.68);
+        });
+      },
+
+      // Continuous realistic metallic foil/cardboard scraping sound tied to pointer speed
+      updateScratch(speed = 1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx || !this.noiseBuffer) return;
+
+        const now = this.ctx.currentTime;
+        if (!this.scratchNode) {
+          this.scratchNode = this.ctx.createBufferSource();
+          this.scratchNode.buffer = this.noiseBuffer;
+          this.scratchNode.loop = true;
+
+          this.scratchFilter = this.ctx.createBiquadFilter();
+          this.scratchFilter.type = 'bandpass';
+          this.scratchFilter.frequency.setValueAtTime(2200, now);
+          this.scratchFilter.Q.setValueAtTime(2.4, now);
+
+          this.scratchGain = this.ctx.createGain();
+          this.scratchGain.gain.setValueAtTime(0.001, now);
+
+          this.scratchNode.connect(this.scratchFilter);
+          this.scratchFilter.connect(this.scratchGain);
+          this.scratchGain.connect(this.ctx.destination);
+          this.scratchNode.start(now);
+        }
+
+        const clampedSpeed = Math.min(1.5, Math.max(0.25, speed / 14));
+        const targetFreq = 1800 + clampedSpeed * 950;
+        const targetGain = 0.08 + clampedSpeed * 0.12;
+
+        this.scratchFilter.frequency.setTargetAtTime(targetFreq, now, 0.02);
+        this.scratchGain.gain.setTargetAtTime(targetGain, now, 0.015);
+
+        // Auto-silence immediately if finger pauses while still touching
+        if (this.scratchStopTimer) clearTimeout(this.scratchStopTimer);
+        this.scratchStopTimer = setTimeout(() => this.muteScratch(), 75);
+      },
+
+      muteScratch() {
+        if (this.scratchGain && this.ctx) {
+          this.scratchGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.02);
+        }
+      },
+
+      stopScratch() {
+        if (this.scratchStopTimer) clearTimeout(this.scratchStopTimer);
+        this.muteScratch();
+        if (this.scratchNode) {
+          try { this.scratchNode.stop(this.ctx.currentTime + 0.06); } catch (e) {}
+          this.scratchNode = null;
+          this.scratchGain = null;
+          this.scratchFilter = null;
+        }
+      },
+
+      // Rich sparkling ascending major-9th Victory / Jackpot Chime
+      playScratchWin() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const chord = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98]; // C5 E5 G5 B5 D6 G6
+
+        chord.forEach((freq, i) => {
+          const t = now + i * 0.065;
+          const osc = this.ctx.createOscillator();
+          const bell = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          bell.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          bell.frequency.setValueAtTime(freq * 2.01, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.18, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.85);
+
+          osc.connect(gain);
+          bell.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(t);
+          bell.start(t);
+          osc.stop(t + 0.9);
+          bell.stop(t + 0.9);
+        });
+      },
+
+      // Subtle notification chime for warmup finish / shift save / badge unlock
+      playChime() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [659.25, 987.77].forEach((freq, i) => {
+          const t = now + i * 0.11;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.42);
+        });
+      }
+    };
+
+    // Automatically unlock AudioContext on first touch/click anywhere
+    ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+      window.addEventListener(evt, () => SoundFX.init(), { once: true, passive: true });
+    });
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.getElementById('soundToggleBtn').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      if (SoundFX.enabled) SoundFX.playChime();
+      showToast(SoundFX.enabled ? 'Sound Effects ON' : 'Sound Effects Muted', SoundFX.enabled ? '🔊' : '🔇');
+    }
+
+    /*************************************************************************
+     * 2. CONFETTI BURST ENGINE
+     *************************************************************************/
+    let confettiParticles = [];
+    let confettiRunning = false;
+
+    function triggerConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#f3c6a5', '#5efce8', '#10b981', '#e11d48', '#fbbf24', '#ffffff'];
+
+      for (let i = 0; i < 85; i++) {
+        confettiParticles.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+          y: canvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 13 - 4,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          life: 1
+        });
+      }
+
+      if (!confettiRunning) {
+        confettiRunning = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.36;
+        p.rot += p.vRot;
+        p.life -= 0.014;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRunning = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /*************************************************************************
+     * 3. CONSTANTS: LEVELS, SPIN WHEEL, SCRATCH PRIZES & BADGES
+     *************************************************************************/
+    const STORAGE_KEY = 'library_grind_exam_sound_v3';
+
+    const LEVELS = [
+      { level: 1, title: 'Beginner', minXp: 0 },
+      { level: 2, title: 'Focus Initiate', minXp: 300 },
+      { level: 3, title: 'Page Turner', minXp: 700 },
+      { level: 4, title: 'Double-Shift Hustler', minXp: 1200 },
+      { level: 5, title: 'Deep Worker', minXp: 1850 },
+      { level: 6, title: 'Exam Climber', minXp: 2600 },
+      { level: 7, title: 'Silent Grinder', minXp: 3500 },
+      { level: 8, title: 'Rank Sniper', minXp: 4600 },
+      { level: 9, title: 'Topper Mindset', minXp: 6000 },
+      { level: 10, title: 'Library Beast', minXp: 8000 }
+    ];
+
+    // Strictly Exam-Focused Spin Wheel (NO streak/freeze options)
+    const WHEEL_SEGMENTS = [
+      { label: '+50 Bonus XP', color: '#59122c', text: '#fbf3f5', type: 'xp', val: 50, desc: '+50 Bonus XP added to your Exam Rank!' },
+      { label: '+150 XP Jackpot', color: '#1f0710', text: '#10b981', type: 'xp', val: 150, desc: 'JACKPOT! +150 XP added instantly!' },
+      { label: '2x Next Shift', color: '#9f1239', text: '#5efce8', type: 'buff', val: 1, desc: 'Your next completed library shift earns DOUBLE XP!' },
+      { label: '15m Music Break', color: '#2c0b18', text: '#f3c6a5', type: 'perk', val: 0, desc: 'Guilt-free 15-minute music recharge unlocked!' },
+      { label: 'Fav Snack Treat', color: '#4c0f26', text: '#fbf3f5', type: 'perk', val: 0, desc: 'Treat yourself to your favourite study snack!' },
+      { label: '+100 Study XP', color: '#1a060e', text: '#f3c6a5', type: 'xp', val: 100, desc: '+100 Study XP added to your progress bar!' },
+      { label: 'Power Nap 20m', color: '#6b1434', text: '#fbf3f5', type: 'perk', val: 0, desc: 'Approved 20-minute power nap for memory boost!' },
+      { label: 'Motivation Boost', color: '#260814', text: '#5efce8', type: 'quote', val: 35, desc: '+35 Bonus XP! "60 days of focus changes everything."' }
+    ];
+
+    const SCRATCH_PRIZES = [
+      { emoji: '🛡️', tag: 'EPIC SUPPLY DROP', title: 'Streak Freeze Shield', desc: '+1 Shield added to your inventory!', type: 'shield', val: 1 },
+      { emoji: '⚡', tag: 'MEGA XP DROP', title: '+250 Mega XP', desc: 'Massive +250 XP boost added to your rank!', type: 'xp', val: 250 },
+      { emoji: '💎', tag: 'MULTIPLIER DROP', title: '2x Tomorrow Multiplier', desc: 'Your next shift earns DOUBLE XP!', type: 'buff', val: 1 },
+      { emoji: '☕', tag: 'RECHARGE PERK', title: 'Guilt-Free Chai/Coffee', desc: 'Enjoy a well-earned chai or coffee break!', type: 'perk', val: 0 },
+      { emoji: '🎧', tag: 'CHILL REWARD', title: '30m Chill Reward', desc: '30 minutes of guilt-free relaxation unlocked!', type: 'perk', val: 0 }
+    ];
+
+    const BADGE_DEFS = [
+      { id: 'early_bird', name: 'Early Bird', emoji: '🌅', secretHint: 'Check in before 8:00 AM' },
+      { id: 'double_shift', name: 'Double Shift Grinder', emoji: '⚔️', secretHint: 'Complete 2+ shifts in one day' },
+      { id: 'night_owl', name: 'Night Owl', emoji: '🦉', secretHint: 'Stay past 9:00 PM' },
+      { id: 'beast_mode', name: 'Beast Mode', emoji: '🔥', secretHint: '6+ net study hours in one day' },
+      { id: 'sunday_warrior', name: 'Sunday Warrior', emoji: '🛡️', secretHint: 'Study at the library on a Sunday' },
+      { id: 'streak_starter', name: 'Streak Starter', emoji: '🎯', secretHint: 'Reach a 3+ day unbroken streak' }
+    ];
+
+    /*************************************************************************
+     * 4. DATE & FORMATTING HELPERS
+     *************************************************************************/
+    function toDateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function addDays(d, days) {
+      const c = new Date(d);
+      c.setDate(c.getDate() + days);
+      return c;
+    }
+
+    function formatTime12(iso) {
+      return new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+
+    function formatDurationHM(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h}h ${m}m`;
+      if (m > 0) return `${m}m`;
+      return s > 0 ? `${s}s` : '0m';
+    }
+
+    function formatHMS(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function getMultiplierInfo(totalSec) {
+      const hrs = totalSec / 3600;
+      if (hrs >= 8) return { mult: 3.0, label: '3x Legend', tier: 4, pct: 100 };
+      if (hrs >= 6) return { mult: 2.0, label: '2x Beast', tier: 3, pct: 75 + ((hrs - 6) / 2) * 25 };
+      if (hrs >= 4) return { mult: 1.5, label: '1.5x Focused', tier: 2, pct: 50 + ((hrs - 4) / 2) * 25 };
+      if (hrs >= 2) return { mult: 1.0, label: '1x Standard', tier: 1, pct: 25 + ((hrs - 2) / 2) * 25 };
+      return { mult: 0.5, label: '0.5x Warmup', tier: 0, pct: Math.min(24, (hrs / 2) * 24) };
+    }
+
+    function getLevelInfo(xp) {
+      let current = LEVELS[0];
+      let next = LEVELS[1];
+      for (let i = 0; i < LEVELS.length; i++) {
+        if (xp >= LEVELS[i].minXp) {
+          current = LEVELS[i];
+          next = LEVELS[i + 1] || null;
+        }
+      }
+      const pct = next ? Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100)) : 100;
+      return { current, next, pct };
+    }
+
+    /*************************************************************************
+     * 5. STATE MANAGEMENT & SEED DEMO DATA
+     *************************************************************************/
+    function buildDefaultExamConfig() {
+      const now = new Date();
+      const target = addDays(now, 60);
+      target.setHours(9, 0, 0, 0);
+      return { title: 'Target Exam — 60-Day Sprint', startDate: now.toISOString(), targetDate: target.toISOString() };
+    }
+
+    function buildDemoState() {
+      const today = new Date();
+      const records = {};
+      const mk = (offset, hr, min) => {
+        const d = addDays(today, offset);
+        d.setHours(hr, min, 0, 0);
+        return d.toISOString();
+      };
+
+      // 2 realistic past days pre-loaded (Morning + Evening shifts)
+      const d2 = toDateKey(addDays(today, -2));
+      records[d2] = {
+        frozen: false,
+        shifts: [
+          { id: 's1', entryTime: mk(-2, 7, 45), netStartTime: mk(-2, 7, 55), exitTime: mk(-2, 12, 25), netSeconds: 16200, xpEarned: 340 },
+          { id: 's2', entryTime: mk(-2, 16, 30), netStartTime: mk(-2, 16, 40), exitTime: mk(-2, 21, 10), netSeconds: 16200, xpEarned: 420 }
+        ]
+      };
+
+      const d1 = toDateKey(addDays(today, -1));
+      records[d1] = {
+        frozen: false,
+        shifts: [
+          { id: 's3', entryTime: mk(-1, 8, 20), netStartTime: mk(-1, 8, 30), exitTime: mk(-1, 12, 50), netSeconds: 15600, xpEarned: 290 },
+          { id: 's4', entryTime: mk(-1, 16, 45), netStartTime: mk(-1, 16, 55), exitTime: mk(-1, 20, 45), netSeconds: 13800, xpEarned: 310 }
+        ]
+      };
+
+      return {
+        xp: 1360,
+        bestStreak: 2,
+        shields: 1,
+        nextShiftDoubleXp: false,
+        lastSpinDate: '',
+        activeSession: null,
+        warmupNotified: false,
+        exam: buildDefaultExamConfig(),
+        records,
+        settings: { lat: '', lng: '', radius: 100, scriptUrl: '' }
+      };
+    }
+
+    function buildEmptyState() {
+      return {
+        xp: 0,
+        bestStreak: 0,
+        shields: 0,
+        nextShiftDoubleXp: false,
+        lastSpinDate: '',
+        activeSession: null,
+        warmupNotified: false,
+        exam: buildDefaultExamConfig(),
+        records: {},
+        settings: { lat: '', lng: '', radius: 100, scriptUrl: '' }
+      };
+    }
+
+    let appState = loadState();
+    let currentTab = 'home';
+    let calendarViewDate = new Date();
+    let selectedDateKey = toDateKey(new Date());
+    let wheelAngle = 0;
+    let isSpinning = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const demo = buildDemoState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
+          return demo;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed.exam) parsed.exam = buildDefaultExamConfig();
+        return parsed;
+      } catch (e) {
+        return buildDemoState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    /*************************************************************************
+     * 6. 60-DAY EXAM COUNTDOWN
+     *************************************************************************/
+    function updateExamCountdownTick() {
+      const now = Date.now();
+      const targetMs = new Date(appState.exam.targetDate).getTime();
+      const startMs = new Date(appState.exam.startDate).getTime();
+      const diff = Math.max(0, targetMs - now);
+
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff / 3600000) % 24);
+      const mins = Math.floor((diff / 60000) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('examTitleDisplay').textContent = appState.exam.title || 'Target Exam';
+      document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+
+      const totalDaysSpan = Math.max(1, Math.round((targetMs - startMs) / 86400000));
+      const elapsedDays = Math.min(totalDaysSpan, Math.max(1, totalDaysSpan - days));
+      const pct = Math.min(100, Math.max(2, Math.round((elapsedDays / totalDaysSpan) * 100)));
+
+      document.getElementById('examDayProgressText').textContent = `Day ${elapsedDays} of ${totalDaysSpan}`;
+      document.getElementById('examTargetDateText').textContent = new Date(targetMs).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('examProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('widgetExamTitle').textContent = appState.exam.title || '60-DAY EXAM MODE';
+      document.getElementById('widgetExamDays').textContent = days;
+      document.getElementById('widgetExamHMS').textContent = `${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+    }
+
+    function openExamModal() {
+      document.getElementById('editExamTitleInput').value = appState.exam.title || '';
+      document.getElementById('editExamDateInput').value = toDateKey(new Date(appState.exam.targetDate));
+      document.getElementById('examModal').classList.remove('hidden');
+    }
+
+    function closeExamModal() {
+      document.getElementById('examModal').classList.add('hidden');
+    }
+
+    function saveExamConfig() {
+      const title = document.getElementById('editExamTitleInput').value.trim() || 'Target Exam';
+      const dateStr = document.getElementById('editExamDateInput').value;
+      if (!dateStr) { showToast('Please pick a valid date.', '📅'); return; }
+      const [y, m, d] = dateStr.split('-').map(Number);
+      appState.exam.title = title;
+      appState.exam.targetDate = new Date(y, m - 1, d, 9, 0, 0).toISOString();
+      saveState();
+      closeExamModal();
+      updateExamCountdownTick();
+      SoundFX.playChime();
+      showToast('Exam countdown updated!', '🎯');
+    }
+
+    /*************************************************************************
+     * 7. STREAK & BADGE ENGINE
+     *************************************************************************/
+    function isDayPresent(dateKey) {
+      const rec = appState.records[dateKey];
+      return Boolean(rec && (rec.frozen || (rec.shifts && rec.shifts.length > 0)));
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      let cursor = new Date();
+      if (!isDayPresent(toDateKey(cursor))) cursor = addDays(cursor, -1);
+      while (isDayPresent(toDateKey(cursor))) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      }
+      if (streak > (appState.bestStreak || 0)) appState.bestStreak = streak;
+      return streak;
+    }
+
+    function computeUnlockedBadges() {
+      const unlocked = new Set();
+      if (calculateStreak() >= 3) unlocked.add('streak_starter');
+
+      Object.entries(appState.records).forEach(([dateKey, rec]) => {
+        if (!rec.shifts || rec.shifts.length === 0) return;
+        if (rec.shifts.length >= 2) unlocked.add('double_shift');
+        const [y, m, d] = dateKey.split('-').map(Number);
+        if (new Date(y, m - 1, d).getDay() === 0) unlocked.add('sunday_warrior');
+
+        let dayNet = 0;
+        rec.shifts.forEach(s => {
+          dayNet += (s.netSeconds || 0);
+          if (new Date(s.entryTime).getHours() < 8) unlocked.add('early_bird');
+          if (new Date(s.exitTime).getHours() >= 21) unlocked.add('night_owl');
+        });
+        if (dayNet >= 6 * 3600) unlocked.add('beast_mode');
+      });
+      return unlocked;
+    }
+
+    /*************************************************************************
+     * 8. PIN TO PHONE HOME SCREEN (LIVE WIDGET + 1080x1920 PNG WALLPAPER)
+     *************************************************************************/
+    function openPinModal() { document.getElementById('pinModal').classList.remove('hidden'); }
+    function closePinModal() { document.getElementById('pinModal').classList.add('hidden'); }
+
+    function toggleWidgetMode(enable) {
+      closePinModal();
+      document.getElementById('widgetModeShell').classList.toggle('hidden', !enable);
+      document.getElementById('appShell').classList.toggle('hidden', enable);
+      if (enable) {
+        renderWidgetView();
+        updateExamCountdownTick();
+      }
+    }
+
+    function exitWidgetModeAndCheckIn() {
+      toggleWidgetMode(false);
+      switchTab('checkin');
+    }
+
+    function renderWidgetView() {
+      const streak = calculateStreak();
+      const todayKey = toDateKey(new Date());
+      const todaySec = (appState.records[todayKey]?.shifts || []).reduce((a, s) => a + (s.netSeconds || 0), 0);
+      const lvl = getLevelInfo(appState.xp);
+
+      document.getElementById('widgetStreakNum').textContent = streak;
+      document.getElementById('widgetTodayHours').textContent = formatDurationHM(todaySec);
+      document.getElementById('widgetRankTitle').textContent = `Lvl ${lvl.current.level} • ${lvl.current.title}`;
+      document.getElementById('widgetTodayStatus').textContent = isDayPresent(todayKey) ? '✓ TODAY DONE' : 'PENDING';
+    }
+
+    function downloadStreakWallpaper() {
+      const canvas = document.getElementById('wallpaperCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1920;
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#3b0b1d');
+      bgGrad.addColorStop(0.5, '#120409');
+      bgGrad.addColorStop(1, '#090204');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const glow = ctx.createRadialGradient(W / 2, 740, 40, W / 2, 740, 480);
+      glow.addColorStop(0, 'rgba(225, 29, 72, 0.42)');
+      glow.addColorStop(1, 'rgba(18, 4, 9, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      const streak = calculateStreak();
+      const daysLeft = Math.floor(Math.max(0, new Date(appState.exam.targetDate).getTime() - Date.now()) / 86400000);
+      const todayKey = toDateKey(new Date());
+      const todaySec = (appState.records[todayKey]?.shifts || []).reduce((a, s) => a + (s.netSeconds || 0), 0);
+      const lvl = getLevelInfo(appState.xp);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f3c6a5';
+      ctx.font = '800 36px Inter, sans-serif';
+      ctx.fillText('LIBRARY GRIND • 60-DAY EXAM MODE', W / 2, 250);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 44px Inter, sans-serif';
+      ctx.fillText(appState.exam.title || 'Target Exam', W / 2, 325);
+
+      // Center Streak Card
+      ctx.fillStyle = 'rgba(44, 11, 24, 0.88)';
+      ctx.strokeStyle = 'rgba(243, 198, 165, 0.4)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(110, 440, W - 220, 610, 56);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f3c6a5';
+      ctx.font = '800 34px Inter, sans-serif';
+      ctx.fillText('CURRENT LIBRARY STREAK', W / 2, 545);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 220px Inter, sans-serif';
+      ctx.fillText(`🔥 ${streak}`, W / 2, 775);
+
+      ctx.fillStyle = '#5efce8';
+      ctx.font = '800 40px Inter, sans-serif';
+      ctx.fillText('DAYS UNBROKEN', W / 2, 860);
+
+      ctx.fillStyle = '#f3c6a5';
+      ctx.font = '700 34px Inter, sans-serif';
+      ctx.fillText(`Lvl ${lvl.current.level} • ${lvl.current.title}`, W / 2, 960);
+
+      // Exam Countdown Card
+      ctx.fillStyle = 'rgba(18, 4, 9, 0.88)';
+      ctx.strokeStyle = 'rgba(94, 252, 232, 0.4)';
+      ctx.beginPath();
+      ctx.roundRect(110, 1120, W - 220, 320, 48);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f3c6a5';
+      ctx.font = '800 32px Inter, sans-serif';
+      ctx.fillText('EXAM COUNTDOWN', W / 2, 1210);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 96px Inter, sans-serif';
+      ctx.fillText(`${daysLeft} DAYS LEFT`, W / 2, 1320);
+
+      ctx.fillStyle = '#10b981';
+      ctx.font = '700 32px Inter, sans-serif';
+      ctx.fillText(`Today's Net Study: ${formatDurationHM(todaySec)}`, W / 2, 1395);
+
+      ctx.fillStyle = 'rgba(251, 243, 245, 0.72)';
+      ctx.font = '600 30px Inter, sans-serif';
+      ctx.fillText('"60 days of deep focus can change your entire life."', W / 2, 1580);
+
+      const link = document.createElement('a');
+      link.download = `library-grind-streak-${streak}d.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      SoundFX.playChime();
+      showToast('High-res 1080×1920 Streak Wallpaper downloaded!', '🖼️');
+    }
+
+    function copyMacroDroidSnippet() {
+      const base = window.location.href.split('?')[0];
+      const webhook = appState.settings.scriptUrl || 'YOUR_GOOGLE_SCRIPT_URL';
+      const text = `Live Widget URL: ${base}?widget=1\nMacroDroid Check-In: ${webhook}?action=mark\nMacroDroid Exit: ${webhook}?action=exit`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Widget & MacroDroid URLs copied!', '📋');
+    }
+
+    /*************************************************************************
+     * 9. NEON CYAN BELL-CURVE FLOATING BOTTOM NAVIGATION
+     *************************************************************************/
+    let navCurrentX = 50;
+    let navTargetX = 50;
+    let navAnimFrame = null;
+
+    function buildNavCurvePath(cx) {
+      const baseY = 69, peakY = 7, halfSpan = 56;
+      const leftX = Math.max(18, cx - halfSpan);
+      const rightX = Math.min(482, cx + halfSpan);
+      const strokePath = `M 18 ${baseY} L ${leftX} ${baseY} C ${cx - 28} ${baseY}, ${cx - 26} ${peakY}, ${cx} ${peakY} C ${cx + 26} ${peakY}, ${cx + 28} ${baseY}, ${rightX} ${baseY} L 482 ${baseY}`;
+      const fillPath = `M ${leftX} ${baseY} C ${cx - 28} ${baseY}, ${cx - 26} ${peakY}, ${cx} ${peakY} C ${cx + 26} ${peakY}, ${cx + 28} ${baseY}, ${rightX} ${baseY} Z`;
+      return { strokePath, fillPath };
+    }
+
+    function renderNavCurve(cx) {
+      const { strokePath, fillPath } = buildNavCurvePath(cx);
+      document.getElementById('navCurveStroke').setAttribute('d', strokePath);
+      document.getElementById('navCurveFill').setAttribute('d', fillPath);
+    }
+
+    function animateNavToIndex(idx) {
+      navTargetX = idx * 100 + 50;
+      if (navAnimFrame) cancelAnimationFrame(navAnimFrame);
+      function step() {
+        const diff = navTargetX - navCurrentX;
+        if (Math.abs(diff) < 0.4) {
+          navCurrentX = navTargetX;
+          renderNavCurve(navCurrentX);
+          return;
+        }
+        navCurrentX += diff * 0.2;
+        renderNavCurve(navCurrentX);
+        navAnimFrame = requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['home', 'heatmap', 'checkin', 'rewards', 'history'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      const indexMap = { home: 0, heatmap: 1, checkin: 2, rewards: 3, history: 4 };
+      const activeIdx = indexMap[tabName] ?? 0;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.index) === activeIdx);
+      });
+      animateNavToIndex(activeIdx);
+
+      if (tabName === 'heatmap') renderCalendar();
+      if (tabName === 'rewards') {
+        drawSpinWheel();
+        renderRewardsTab();
+        initScratchCanvasIfNeeded();
+      }
+      if (tabName === 'history') renderHistoryTab();
+      if (tabName === 'home') renderHomeTab();
+      if (tabName === 'checkin') updateSessionTick();
+    }
+
+    /*************************************************************************
+     * 10. CHECK-IN, 10-MIN WARMUP, GPS HAVERSINE & MULTI-SHIFT EXIT
+     *************************************************************************/
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = v => (v * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function handleCheckInAttempt(requireGps = false) {
+      if (appState.activeSession) {
+        showToast('Session already running!', '⏳');
+        return;
+      }
+
+      if (!requireGps) {
+        startLibrarySession('Manual Check-In');
+        return;
+      }
+
+      const { lat, lng, radius } = appState.settings;
+      if (!lat || !lng) {
+        showToast('Capture Library GPS coordinates first!', '📍');
+        return;
+      }
+      if (!navigator.geolocation) {
+        showToast('Geolocation not supported.', '⚠️');
+        return;
+      }
+
+      showToast('Checking distance to Library...', '🛰️');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const dist = Math.round(getDistanceMeters(pos.coords.latitude, pos.coords.longitude, Number(lat), Number(lng)));
+          if (dist <= Number(radius || 100)) {
+            startLibrarySession(`GPS Verified (${dist}m)`);
+          } else {
+            showToast(`Outside Library radius (${dist}m away, max ${radius}m).`, '🚫');
+          }
+        },
+        () => showToast('GPS permission denied.', '⚠️'),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function startLibrarySession(source) {
+      const now = new Date();
+      appState.activeSession = {
+        entryTime: now.toISOString(),
+        warmupEndTime: new Date(now.getTime() + 10 * 60 * 1000).toISOString(),
+        dateKey: toDateKey(now)
+      };
+      appState.warmupNotified = false;
+      saveState();
+      renderAll();
+      SoundFX.playChime();
+      showToast(`Checked In (${source})! 10m warmup started.`, '🔥');
+      pingGoogleScript('mark');
+    }
+
+    function skipWarmupForTesting() {
+      if (!appState.activeSession) return;
+      appState.activeSession.warmupEndTime = new Date(Date.now() - 1000).toISOString();
+      appState.warmupNotified = true;
+      saveState();
+      updateSessionTick();
+      SoundFX.playChime();
+      showToast('10m Warmup skipped! Net Study Timer is LIVE.', '⚡');
+    }
+
+    function handleExitLibrary() {
+      if (!appState.activeSession) return;
+
+      const now = new Date();
+      const { entryTime, warmupEndTime, dateKey } = appState.activeSession;
+      const warmupEndMs = new Date(warmupEndTime).getTime();
+      const netSeconds = now.getTime() > warmupEndMs ? Math.floor((now.getTime() - warmupEndMs) / 1000) : 0;
+
+      if (!appState.records[dateKey]) appState.records[dateKey] = { frozen: false, shifts: [] };
+
+      const prevSec = appState.records[dateKey].shifts.reduce((a, s) => a + (s.netSeconds || 0), 0);
+      const multInfo = getMultiplierInfo(prevSec + netSeconds);
+
+      let xpEarned = 0;
+      if (netSeconds > 0) {
+        const baseXp = Math.max(15, Math.round((netSeconds / 3600) * 100));
+        const buffMult = appState.nextShiftDoubleXp ? 2 : 1;
+        xpEarned = Math.round(baseXp * multInfo.mult * buffMult);
+        if (appState.nextShiftDoubleXp) appState.nextShiftDoubleXp = false;
+        appState.xp += xpEarned;
+      }
+
+      appState.records[dateKey].shifts.push({
+        id: 'sh_' + Date.now(),
+        entryTime,
+        netStartTime: warmupEndTime,
+        exitTime: now.toISOString(),
+        netSeconds,
+        xpEarned
+      });
+
+      appState.activeSession = null;
+      saveState();
+      renderAll();
+      SoundFX.playChime();
+
+      if (netSeconds === 0) {
+        showToast('Exited during 10m warmup — 0m net study logged.', '🛡️');
+      } else {
+        showRewardModal('✅', 'SHIFT COMPLETED', `+${xpEarned} XP Earned!`, `Net Study: ${formatDurationHM(netSeconds)} • ${multInfo.label}`);
+      }
+      pingGoogleScript('exit');
+    }
+
+    function updateSessionTick() {
+      const idleView = document.getElementById('sessionIdleView');
+      const warmupView = document.getElementById('sessionWarmupView');
+      const activeView = document.getElementById('sessionActiveView');
+      const statusDot = document.getElementById('sessionStatusDot');
+      const phaseBadge = document.getElementById('sessionPhaseBadge');
+      const headerActiveDot = document.getElementById('headerActiveDot');
+      const navCenterLabel = document.getElementById('navCenterLabel');
+
+      const { lat, lng, radius } = appState.settings;
+      document.getElementById('checkinGpsCoords').textContent = (lat && lng)
+        ? `Saved: ${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)} (${radius || 100}m radius)`
+        : 'Not set yet — tap Capture to save Library location';
+
+      if (!appState.activeSession) {
+        idleView.classList.remove('hidden');
+        warmupView.classList.add('hidden');
+        activeView.classList.add('hidden');
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#f3c6a5]/40';
+        phaseBadge.textContent = 'Idle';
+        headerActiveDot.classList.add('hidden');
+        navCenterLabel.textContent = 'Check-In';
+        return;
+      }
+
+      headerActiveDot.classList.remove('hidden');
+      navCenterLabel.textContent = 'Live';
+
+      const nowMs = Date.now();
+      const entryMs = new Date(appState.activeSession.entryTime).getTime();
+      const warmupEndMs = new Date(appState.activeSession.warmupEndTime).getTime();
+
+      if (nowMs < warmupEndMs) {
+        idleView.classList.add('hidden');
+        warmupView.classList.remove('hidden');
+        activeView.classList.add('hidden');
+
+        const remSec = Math.max(0, Math.ceil((warmupEndMs - nowMs) / 1000));
+        document.getElementById('warmupCountdownDisplay').textContent =
+          `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
+        document.getElementById('warmupEntryTime').textContent = formatTime12(appState.activeSession.entryTime);
+        const totalW = Math.max(1, (warmupEndMs - entryMs) / 1000);
+        document.getElementById('warmupProgressBar').style.width = `${Math.min(100, Math.max(4, ((totalW - remSec) / totalW) * 100))}%`;
+
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        phaseBadge.textContent = '10m Warmup';
+      } else {
+        if (!appState.warmupNotified) {
+          appState.warmupNotified = true;
+          saveState();
+          SoundFX.playChime();
+          showToast('Warmup complete! Net Study Timer is now running.', '🔥');
+        }
+        idleView.classList.add('hidden');
+        warmupView.classList.add('hidden');
+        activeView.classList.remove('hidden');
+
+        const netSec = Math.floor((nowMs - warmupEndMs) / 1000);
+        document.getElementById('studyTimerDisplay').textContent = formatHMS(netSec);
+        document.getElementById('activeEntryTime').textContent = formatTime12(appState.activeSession.entryTime);
+        document.getElementById('activeEstXp').textContent = `+${Math.max(15, Math.round((netSec / 3600) * 100))} XP`;
+
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-[#10b981] animate-ping';
+        phaseBadge.textContent = 'Studying';
+      }
+    }
+
+    /*************************************************************************
+     * 11. EXAM SPIN WHEEL (SYNCHRONIZED MECHANICAL PEG TICKS + FANFARE)
+     *************************************************************************/
+    function drawSpinWheel() {
+      const canvas = document.getElementById('spinWheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const center = size / 2;
+      const radius = center - 8;
+      const arc = (2 * Math.PI) / WHEEL_SEGMENTS.length;
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.translate(center, center);
+      ctx.rotate(wheelAngle);
+
+      WHEEL_SEGMENTS.forEach((seg, i) => {
+        const start = i * arc;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, start, start + arc);
+        ctx.closePath();
+        ctx.fillStyle = seg.color;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(243, 198, 165, 0.4)';
+        ctx.stroke();
+
+        // Outer metallic peg dot on each divider
+        ctx.beginPath();
+        ctx.arc(Math.cos(start) * (radius - 10), Math.sin(start) * (radius - 10), 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#f3c6a5';
+        ctx.fill();
+
+        ctx.save();
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = seg.text;
+        ctx.font = '800 20px Inter, sans-serif';
+        ctx.fillText(seg.label, radius - 26, 7);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function spinMysteryWheel(isTest = false) {
+      if (isSpinning) return;
+      SoundFX.init();
+
+      const todayKey = toDateKey(new Date());
+      if (!isTest && appState.lastSpinDate === todayKey) {
+        showToast('Daily free spin used! Use "Test Spin" anytime to hear it.', '🎡');
+        return;
+      }
+
+      isSpinning = true;
+      document.getElementById('spinBtn').disabled = true;
+      document.getElementById('testSpinBtn').disabled = true;
+
+      const winIdx = Math.floor(Math.random() * WHEEL_SEGMENTS.length);
+      const segArc = (2 * Math.PI) / WHEEL_SEGMENTS.length;
+      const targetMod = (-Math.PI / 2) - (winIdx * segArc + segArc / 2);
+      const startAngle = wheelAngle;
+      const deltaMod = (((targetMod - startAngle) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const totalRotations = 6 * 2 * Math.PI + deltaMod;
+      const finalAngle = startAngle + totalRotations;
+
+      const duration = 4200;
+      const startTime = performance.now();
+      let lastTickIndex = Math.floor((startAngle + Math.PI / 2) / segArc);
+
+      function animate(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3); // Cubic ease-out
+        wheelAngle = startAngle + totalRotations * ease;
+        drawSpinWheel();
+
+        // Trigger crisp mechanical peg click on every segment boundary crossing!
+        const currentTickIndex = Math.floor((wheelAngle + Math.PI / 2) / segArc);
+        if (currentTickIndex !== lastTickIndex) {
+          lastTickIndex = currentTickIndex;
+          const speedRatio = Math.max(0.15, 1 - t);
+          SoundFX.playTick(speedRatio);
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          document.getElementById('testSpinBtn').disabled = false;
+          const seg = WHEEL_SEGMENTS[winIdx];
+
+          if (!isTest) {
+            appState.lastSpinDate = todayKey;
+            if (seg.type === 'xp' || seg.type === 'quote') appState.xp += seg.val;
+            if (seg.type === 'buff') appState.nextShiftDoubleXp = true;
+            saveState();
+          }
+
+          renderAll();
+          SoundFX.playSpinWin();
+          triggerConfetti();
+          showRewardModal('🎡', isTest ? 'TEST SPIN RESULT' : 'EXAM SPIN REWARD', seg.label, seg.desc);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    /*************************************************************************
+     * 12. INTERACTIVE "SCRATCH & WIN" CANVAS CARD (FOIL SCRATCH + JACKPOT AUDIO)
+     *************************************************************************/
+    let scratchInitialized = false;
+    let isScratching = false;
+    let scratchRevealed = false;
+    let currentScratchPrize = null;
+    let lastScratchPos = null;
+    let scratchMoveCounter = 0;
+
+    function initScratchCanvasIfNeeded() {
+      if (!scratchInitialized) {
+        resetScratchCard(false);
+        bindScratchEvents();
+        scratchInitialized = true;
+      }
+    }
+
+    function resetScratchCard(showNotification = false) {
+      const canvas = document.getElementById('scratchCanvas');
+      const container = document.getElementById('scratchContainer');
+      if (!canvas || !container) return;
+
+      const rect = container.getBoundingClientRect();
+      canvas.width = Math.max(280, Math.round(rect.width || 340));
+      canvas.height = Math.max(150, Math.round(rect.height || 164));
+      canvas.style.opacity = '1';
+
+      scratchRevealed = false;
+      isScratching = false;
+      lastScratchPos = null;
+      document.getElementById('scratchPctBadge').textContent = '0% Scratched';
+
+      // Pick random Supply Drop Prize
+      currentScratchPrize = SCRATCH_PRIZES[Math.floor(Math.random() * SCRATCH_PRIZES.length)];
+      document.getElementById('scratchPrizeEmoji').textContent = currentScratchPrize.emoji;
+      document.getElementById('scratchPrizeTag').textContent = currentScratchPrize.tag;
+      document.getElementById('scratchPrizeTitle').textContent = currentScratchPrize.title;
+      document.getElementById('scratchPrizeDesc').textContent = currentScratchPrize.desc;
+
+      // Paint luxurious metallic rose-gold / champagne foil layer
+      const ctx = canvas.getContext('2d');
+      ctx.globalCompositeOperation = 'source-over';
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#d99a7c');
+      grad.addColorStop(0.3, '#f3c6a5');
+      grad.addColorStop(0.55, '#c88367');
+      grad.addColorStop(0.8, '#f7d8be');
+      grad.addColorStop(1, '#b56e56');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle diagonal shimmer lines on foil
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 2;
+      for (let x = -canvas.height; x < canvas.width + canvas.height; x += 22) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + canvas.height, canvas.height);
+        ctx.stroke();
+      }
+
+      // Foil Label
+      ctx.fillStyle = '#3b0b1d';
+      ctx.font = '900 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ SCRATCH HERE ✨', canvas.width / 2, canvas.height / 2 - 4);
+      ctx.font = '700 12px Inter, sans-serif';
+      ctx.fillText('RUB FOIL TO REVEAL SUPPLY DROP', canvas.width / 2, canvas.height / 2 + 18);
+
+      if (showNotification) {
+        SoundFX.playChime();
+        showToast('Fresh Rose-Gold Scratch Card ready! Rub to win.', '✨');
+      }
+    }
+
+    function getPointerPos(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function performScratch(e) {
+      if (!isScratching || scratchRevealed) return;
+      const canvas = document.getElementById('scratchCanvas');
+      const ctx = canvas.getContext('2d');
+      const pos = getPointerPos(canvas, e);
+
+      let speed = 6;
+      if (lastScratchPos) {
+        speed = Math.hypot(pos.x - lastScratchPos.x, pos.y - lastScratchPos.y);
+      }
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = 34;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      if (lastScratchPos) {
+        ctx.moveTo(lastScratchPos.x, lastScratchPos.y);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      } else {
+        ctx.arc(pos.x, pos.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      lastScratchPos = pos;
+
+      // Play realistic continuous foil scraping sound proportional to drag speed
+      if (speed > 0.8) {
+        SoundFX.updateScratch(speed);
+      }
+
+      // Check scratched percentage every 6 moves for smooth performance
+      scratchMoveCounter++;
+      if (scratchMoveCounter % 6 === 0) {
+        checkScratchCompletion(canvas, ctx);
+      }
+    }
+
+    function checkScratchCompletion(canvas, ctx) {
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0;
+      const step = 16; // Sample every 4th pixel (4 * 4 bytes)
+      let totalSampled = 0;
+      for (let i = 3; i < imgData.length; i += step) {
+        totalSampled++;
+        if (imgData[i] < 128) cleared++;
+      }
+      const pct = Math.min(100, Math.round((cleared / totalSampled) * 100));
+      document.getElementById('scratchPctBadge').textContent = `${pct}% Scratched`;
+
+      if (pct >= 45 && !scratchRevealed) {
+        scratchRevealed = true;
+        isScratching = false;
+        SoundFX.stopScratch();
+
+        // Smoothly clear remaining foil
+        canvas.style.opacity = '0';
+        document.getElementById('scratchPctBadge').textContent = '100% REVEALED!';
+
+        // Award prize
+        if (currentScratchPrize.type === 'shield') appState.shields += currentScratchPrize.val;
+        if (currentScratchPrize.type === 'xp') appState.xp += currentScratchPrize.val;
+        if (currentScratchPrize.type === 'buff') appState.nextShiftDoubleXp = true;
+        saveState();
+        renderAll();
+
+        // Play Victory / Jackpot Chime + Golden Confetti!
+        SoundFX.playScratchWin();
+        triggerConfetti();
+        showRewardModal(currentScratchPrize.emoji, currentScratchPrize.tag, currentScratchPrize.title, currentScratchPrize.desc);
+      }
+    }
+
+    function bindScratchEvents() {
+      const canvas = document.getElementById('scratchCanvas');
+      if (!canvas) return;
+
+      const start = e => {
+        if (scratchRevealed) return;
+        e.preventDefault();
+        SoundFX.init();
+        isScratching = true;
+        lastScratchPos = null;
+        performScratch(e);
+      };
+
+      const move = e => {
+        if (!isScratching || scratchRevealed) return;
+        e.preventDefault();
+        performScratch(e);
+      };
+
+      const end = () => {
+        if (isScratching) {
+          isScratching = false;
+          lastScratchPos = null;
+          SoundFX.stopScratch();
+        }
+      };
+
+      canvas.addEventListener('mousedown', start);
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+      window.addEventListener('touchcancel', end);
+    }
+
+    function useStreakFreezeShield() {
+      if (appState.shields <= 0) {
+        showToast('No shields left! Scratch Supply Drops to win one.', '🛡️');
+        return;
+      }
+      const todayKey = toDateKey(new Date());
+      if (appState.records[todayKey]?.frozen) {
+        showToast('Today is already protected!', '❄️');
+        return;
+      }
+      appState.shields -= 1;
+      if (!appState.records[todayKey]) appState.records[todayKey] = { frozen: true, shifts: [] };
+      else appState.records[todayKey].frozen = true;
+      saveState();
+      renderAll();
+      SoundFX.playChime();
+      showToast('Streak Freeze Shield activated for today!', '❄️');
+    }
+
+    /*************************************************************************
+     * 13. RENDER VIEWS (HOME, HEATMAP, REWARDS, HISTORY)
+     *************************************************************************/
+    function renderHeaderAndPills() {
+      const lvl = getLevelInfo(appState.xp);
+      const todayKey = toDateKey(new Date());
+      const todaySec = (appState.records[todayKey]?.shifts || []).reduce((a, s) => a + (s.netSeconds || 0), 0);
+      const mult = getMultiplierInfo(todaySec);
+
+      document.getElementById('headerLevelNum').textContent = lvl.current.level;
+      document.getElementById('pillRankTitle').textContent = lvl.current.title;
+      document.getElementById('pillXpText').textContent = `${appState.xp.toLocaleString()} XP`;
+      document.getElementById('pillShieldText').textContent = `${appState.shields} Shield${appState.shields === 1 ? '' : 's'}`;
+      document.getElementById('pillMultiplierText').textContent = `${mult.mult}x Today`;
+
+      document.getElementById('gpsPillText').textContent = appState.activeSession
+        ? 'Library Session LIVE • Tap to View Timer'
+        : 'Ready for Check-In • Tap to Start Shift';
+      document.getElementById('gpsPillBadge').textContent = appState.activeSession ? 'LIVE' : 'READY';
+
+      document.getElementById('rewardsNotifDot').classList.toggle('hidden', appState.lastSpinDate === todayKey && scratchRevealed);
+    }
+
+    function renderHomeTab() {
+      const streak = calculateStreak();
+      const lvl = getLevelInfo(appState.xp);
+      const todayKey = toDateKey(new Date());
+      const shifts = appState.records[todayKey]?.shifts || [];
+      const totalSec = shifts.reduce((a, s) => a + (s.netSeconds || 0), 0);
+      const mult = getMultiplierInfo(totalSec);
+
+      document.getElementById('homeStreakCount').textContent = streak;
+      document.getElementById('homeBestStreak').textContent = Math.max(streak, appState.bestStreak || 0);
+      document.getElementById('todayCompleteBadge').classList.toggle('hidden', !isDayPresent(todayKey));
+
+      document.getElementById('homeLevelNum').textContent = lvl.current.level;
+      document.getElementById('homeLevelTitle').textContent = lvl.current.title;
+      document.getElementById('homeXpCurrent').textContent = appState.xp;
+      document.getElementById('homeXpNext').textContent = lvl.next ? lvl.next.minXp : 'MAX';
+      document.getElementById('homeXpBar').style.width = `${lvl.pct}%`;
+      document.getElementById('homeShieldCount').textContent = appState.shields;
+      document.getElementById('homeBuffTag').classList.toggle('hidden', !appState.nextShiftDoubleXp);
+
+      document.getElementById('todayTotalTimeText').textContent = formatDurationHM(totalSec);
+      document.getElementById('multiplierBadge').textContent = mult.label;
+      document.getElementById('multiplierBar').style.width = `${Math.max(8, mult.pct)}%`;
+
+      for (let i = 0; i <= 4; i++) {
+        document.getElementById(`tier-${i}`).className = i === mult.tier
+          ? 'text-[#10b981] font-extrabold scale-105 transition'
+          : 'text-[#fbf3f5]/45';
+      }
+
+      const listEl = document.getElementById('todayShiftsList');
+      listEl.innerHTML = shifts.length === 0
+        ? `<div class="text-center py-3.5 rounded-2xl bg-[#120409]/55 border border-dashed border-[#59122c] text-xs text-[#fbf3f5]/55">No shifts logged today yet. Start Shift 1!</div>`
+        : shifts.map((s, idx) => `
+          <div class="flex items-center justify-between bg-[#120409]/70 rounded-2xl px-3.5 py-2.5 border border-[#59122c]">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-[#4a1026] text-[#f3c6a5] font-black text-xs flex items-center justify-center">S${idx + 1}</div>
+              <div>
+                <p class="text-xs font-bold text-white">${formatTime12(s.entryTime)} → ${formatTime12(s.exitTime)}</p>
+                <p class="text-[10px] text-[#fbf3f5]/60">Net: <span class="text-[#10b981] font-semibold">${formatDurationHM(s.netSeconds)}</span></p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-[#5efce8]">+${s.xpEarned} XP</span>
+          </div>
+        `).join('');
+
+      renderWidgetView();
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      const todayKey = toDateKey(new Date());
+
+      document.getElementById('calendarMonthLabel').textContent = calendarViewDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div class="h-10"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = toDateKey(new Date(year, month, d));
+        const rec = appState.records[key];
+        const isFuture = key > todayKey;
+        const isSelected = key === selectedDateKey;
+
+        let cls = 'bg-[#120409]/60 text-[#fbf3f5]/35 border border-white/5';
+        if (!isFuture) {
+          if (rec && rec.frozen) {
+            cls = 'bg-cyan-400/90 text-[#120409] font-extrabold';
+          } else if (rec && rec.shifts && rec.shifts.length > 0) {
+            const hrs = rec.shifts.reduce((a, s) => a + (s.netSeconds || 0), 0) / 3600;
+            if (hrs >= 6) cls = 'bg-[#34d399] text-[#052e16] font-extrabold shadow-[0_0_12px_rgba(16,185,129,0.55)]';
+            else if (hrs >= 2) cls = 'bg-[#10b981] text-[#052e16] font-bold';
+            else cls = 'bg-[#065f46] text-emerald-100 font-bold';
+          } else {
+            cls = 'bg-[#450a1e]/80 text-rose-300/65 border border-rose-500/25';
+          }
+        }
+
+        html += `
+          <button onclick="selectCalendarDate('${key}')" class="h-10 rounded-xl flex flex-col items-center justify-center text-xs transition ${cls} ${isSelected ? 'ring-2 ring-[#f3c6a5] scale-105' : ''}">
+            <span>${d}</span>
+            ${rec && rec.shifts && rec.shifts.length > 1 ? '<span class="w-1 h-1 rounded-full bg-current mt-0.5"></span>' : ''}
+          </button>
+        `;
+      }
+
+      document.getElementById('heatmapGrid').innerHTML = html;
+      renderSelectedDayBreakdown();
+    }
+
+    function selectCalendarDate(key) {
+      selectedDateKey = key;
+      renderCalendar();
+    }
+
+    function renderSelectedDayBreakdown() {
+      const [y, m, d] = selectedDateKey.split('-').map(Number);
+      document.getElementById('selectedDateTitle').textContent = new Date(y, m - 1, d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      const rec = appState.records[selectedDateKey];
+      const container = document.getElementById('selectedDateShifts');
+      const xpBadge = document.getElementById('selectedDateXpBadge');
+
+      if (rec && rec.frozen) {
+        xpBadge.textContent = '❄️ FROZEN';
+        container.innerHTML = `<p class="text-xs text-cyan-300 bg-cyan-950/40 rounded-2xl p-3">Streak Freeze Shield applied on this date.</p>`;
+        return;
+      }
+
+      if (!rec || !rec.shifts || rec.shifts.length === 0) {
+        xpBadge.textContent = '0 XP';
+        container.innerHTML = `<p class="text-xs text-[#fbf3f5]/55 bg-[#120409]/55 rounded-2xl p-3">No library shifts recorded on this date.</p>`;
+        return;
+      }
+
+      const totalXp = rec.shifts.reduce((a, s) => a + (s.xpEarned || 0), 0);
+      const totalSec = rec.shifts.reduce((a, s) => a + (s.netSeconds || 0), 0);
+      xpBadge.textContent = `+${totalXp} XP • ${formatDurationHM(totalSec)}`;
+
+      container.innerHTML = rec.shifts.map((s, idx) => `
+        <div class="flex items-center justify-between bg-[#120409]/70 rounded-2xl px-3 py-2.5 border border-[#59122c]">
+          <div>
+            <p class="text-xs font-bold text-white">Shift ${idx + 1}: ${formatTime12(s.entryTime)} – ${formatTime12(s.exitTime)}</p>
+            <p class="text-[10px] text-[#10b981]">Net Study: ${formatDurationHM(s.netSeconds)}</p>
+          </div>
+          <span class="text-xs font-bold text-[#f3c6a5]">+${s.xpEarned} XP</span>
+        </div>
+      `).join('');
+    }
+
+    function renderRewardsTab() {
+      const todayKey = toDateKey(new Date());
+      const spinReady = appState.lastSpinDate !== todayKey;
+      document.getElementById('spinStatusBadge').textContent = spinReady ? '1 FREE SPIN' : 'USED TODAY';
+      document.getElementById('spinBtn').disabled = !spinReady;
+
+      const streak = calculateStreak();
+      const mod = streak % 5;
+      document.getElementById('crateProgressText').textContent = `${mod === 0 && streak > 0 ? 5 : mod} / 5 Days`;
+      document.getElementById('crateProgressBar').style.width = `${((mod === 0 && streak > 0 ? 5 : mod) / 5) * 100}%`;
+      document.getElementById('inventoryShields').textContent = appState.shields;
+
+      const unlocked = computeUnlockedBadges();
+      document.getElementById('badgeCountText').textContent = `${unlocked.size} / ${BADGE_DEFS.length}`;
+      document.getElementById('badgesGrid').innerHTML = BADGE_DEFS.map(b => {
+        const ok = unlocked.has(b.id);
+        return `
+          <div class="rounded-2xl p-3 border ${ok ? 'bg-gradient-to-br from-[#4a1026] to-[#1f0710] border-[#f3c6a5]/40' : 'bg-[#120409]/70 border-white/5 opacity-70'}">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-2xl ${ok ? '' : 'grayscale opacity-40'}">${ok ? b.emoji : '🔒'}</span>
+              <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${ok ? 'bg-[#10b981]/20 text-[#10b981]' : 'bg-white/5 text-white/40'}">${ok ? 'Unlocked' : 'Locked'}</span>
+            </div>
+            <p class="text-xs font-extrabold ${ok ? 'text-white' : 'text-white/50'}">${ok ? b.name : '???'}</p>
+            <p class="text-[10px] text-[#fbf3f5]/60 mt-0.5 leading-snug">${b.secretHint}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHistoryTab() {
+      document.getElementById('inputLat').value = appState.settings.lat || '';
+      document.getElementById('inputLng').value = appState.settings.lng || '';
+      document.getElementById('inputRadius').value = appState.settings.radius || 100;
+      document.getElementById('inputScriptUrl').value = appState.settings.scriptUrl || '';
+
+      const keys = Object.keys(appState.records).sort((a, b) => b.localeCompare(a));
+      document.getElementById('historyTotalDays').textContent = `${keys.length} Days`;
+
+      const container = document.getElementById('historyLogsContainer');
+      if (keys.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[#fbf3f5]/55 text-center py-4">No shifts logged yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = keys.map(dateKey => {
+        const rec = appState.records[dateKey];
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const label = new Date(y, m - 1, d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+        const totalSec = (rec.shifts || []).reduce((a, s) => a + (s.netSeconds || 0), 0);
+        const totalXp = (rec.shifts || []).reduce((a, s) => a + (s.xpEarned || 0), 0);
+
+        const rows = (rec.shifts || []).map((s, i) => `
+          <div class="flex items-center justify-between text-[11px] py-1.5 border-t border-white/5">
+            <span class="text-[#fbf3f5]/85"><strong class="text-[#f3c6a5]">Shift ${i + 1}:</strong> ${formatTime12(s.entryTime)} → ${formatTime12(s.exitTime)}</span>
+            <span class="font-bold text-[#10b981]">${formatDurationHM(s.netSeconds)}</span>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-[#120409]/70 rounded-2xl p-3.5 border border-[#59122c]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-white">${label} ${rec.frozen ? '❄️' : ''}</span>
+              <span class="text-[11px] font-bold text-[#5efce8]">${formatDurationHM(totalSec)} • +${totalXp} XP</span>
+            </div>
+            ${rows || '<p class="text-[11px] text-cyan-300">Freeze Shield Applied</p>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function captureCurrentGPS() {
+      if (!navigator.geolocation) { showToast('Geolocation not supported.', '⚠️'); return; }
+      showToast('Capturing Library GPS...', '📡');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          appState.settings.lat = pos.coords.latitude.toFixed(6);
+          appState.settings.lng = pos.coords.longitude.toFixed(6);
+          saveState();
+          renderAll();
+          SoundFX.playChime();
+          showToast('Library GPS coordinates saved!', '📍');
+        },
+        () => showToast('GPS permission denied.', '⚠️'),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function saveSettings() {
+      appState.settings.lat = document.getElementById('inputLat').value.trim();
+      appState.settings.lng = document.getElementById('inputLng').value.trim();
+      appState.settings.radius = Number(document.getElementById('inputRadius').value) || 100;
+      appState.settings.scriptUrl = document.getElementById('inputScriptUrl').value.trim();
+      saveState();
+      renderAll();
+      SoundFX.playChime();
+      showToast('Settings saved!', '✅');
+    }
+
+    async function pingGoogleScript(action) {
+      const url = appState.settings.scriptUrl;
+      if (!url) return;
+      try { await fetch(`${url}?action=${encodeURIComponent(action)}`, { mode: 'no-cors' }); } catch (e) {}
+    }
+
+    function loadDemoData() {
+      appState = buildDemoState();
+      saveState();
+      selectedDateKey = toDateKey(new Date());
+      renderAll();
+      SoundFX.playChime();
+      showToast('Demo data loaded!', '🔄');
+    }
+
+    function resetAllData() {
+      appState = buildEmptyState();
+      saveState();
+      selectedDateKey = toDateKey(new Date());
+      renderAll();
+      showToast('All data cleared cleanly.', '🗑️');
+    }
+
+    /*************************************************************************
+     * 14. MODALS, TOAST & BOOTSTRAP
+     *************************************************************************/
+    function showRewardModal(emoji, tag, title, desc) {
+      document.getElementById('rewardModalEmoji').textContent = emoji;
+      document.getElementById('rewardModalTag').textContent = tag;
+      document.getElementById('rewardModalTitle').textContent = title;
+      document.getElementById('rewardModalDesc').textContent = desc;
+      document.getElementById('rewardModal').classList.remove('hidden');
+    }
+
+    function closeRewardModal() {
+      document.getElementById('rewardModal').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      box.classList.remove('opacity-0', '-translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', '-translate-y-4');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    function renderAll() {
+      renderHeaderAndPills();
+      renderHomeTab();
+      updateExamCountdownTick();
+      updateSessionTick();
+      if (currentTab === 'heatmap') renderCalendar();
+      if (currentTab === 'rewards') { drawSpinWheel(); renderRewardsTab(); }
+      if (currentTab === 'history') renderHistoryTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNavCurve(50);
+      renderAll();
+      drawSpinWheel();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('widget') === '1') toggleWidgetMode(true);
+      if (params.get('action') === 'mark' && !appState.activeSession) startLibrarySession('MacroDroid Auto');
+      if (params.get('action') === 'exit' && appState.activeSession) handleExitLibrary();
+
+      setInterval(() => {
+        updateSessionTick();
+        updateExamCountdownTick();
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
