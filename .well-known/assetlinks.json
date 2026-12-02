@@ -3,6 +3,16 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
+      "package_name": "io.github.nikhilguptaasarganj921_lab.twa",
+      "sha256_cert_fingerprints": [
+        "9A:B8:A8:BC:52:30:A7:78:01:5A:04:FC:12:AB:DF:37:B4:57:8E:EF:06:85:ED:8A:22:90:34:1F:58:FB:EF:16"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
       "package_name": "com.presentx.librarygrind",
       "sha256_cert_fingerprints": [
         "63:58:B8:F2:CE:78:94:36:05:24:BD:EC:E7:51:02:63:9A:5F:9C:8A:9E:B2:9A:CD:C1:CB:4E:D5:9C:AF:53:CF"
