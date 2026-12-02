@@ -385,6 +385,7 @@
         <button onclick="shareApp()" class="w-full wine-glass rounded-2xl py-3 px-4 flex items-center justify-center gap-2 text-xs font-extrabold text-[#f3c6a5] active:scale-95 transition">
           📤 Dost ko PresentX ka link bhejo
         </button>
+        <p id="appVersion" class="text-center text-[10px] text-[#f3c6a5]/50 -mt-2">PresentX v6 • 2 Dec 2026</p>
 
         <!-- 60-DAY EXAM COUNTDOWN BANNER -->
         <div class="exam-hero rounded-3xl p-4 relative overflow-hidden">
@@ -2781,7 +2782,20 @@
       if (currentTab === 'history') renderHistoryTab();
     }
 
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    const APP_VERSION = 'v6 • 2 Dec 2026';
+    if ('serviceWorker' in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) return;
+        try { if (sessionStorage.getItem('presentx_reloaded') === APP_VERSION) return; sessionStorage.setItem('presentx_reloaded', APP_VERSION); } catch (e) {}
+        window.location.reload();
+      });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+        const v = document.getElementById('appVersion');
+        if (v) v.textContent = 'PresentX ' + APP_VERSION;
+      });
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       renderNavCurve(50);
