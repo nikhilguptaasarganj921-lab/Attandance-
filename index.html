@@ -13,7 +13,7 @@
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
   <script>
     tailwind.config = {
@@ -81,12 +81,16 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+    button, a, .nav-btn { touch-action: manipulation; }
+    .tab-view { contain: layout style; }
+    @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
     /* Elevated Glassmorphic Deep Wine Cards */
     .wine-glass {
       background: linear-gradient(145deg, rgba(44, 11, 24, 0.72), rgba(31, 7, 16, 0.94));
       border: 1px solid rgba(89, 18, 44, 0.85);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
-      backdrop-filter: blur(12px);
     }
 
     .wine-hero {
@@ -117,8 +121,6 @@
       height: 74px;
       border-radius: 9999px;
       background: rgba(18, 4, 9, 0.9);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(243, 198, 165, 0.18);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       overflow: hidden;
@@ -365,6 +367,24 @@
 
       <!-- ==================== TAB 1: HOME ==================== -->
       <section id="tab-home" class="tab-view space-y-4">
+        <!-- Install App Banner -->
+        <div id="installBanner" class="hidden wine-glass rounded-3xl p-4 border border-[#5efce8]/35">
+          <div class="flex items-center gap-3">
+            <img src="icon-192.png" alt="" class="w-11 h-11 rounded-xl shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-extrabold text-white leading-tight">PresentX Install karo</p>
+              <p class="text-[11px] text-[#fbf3f5]/70 leading-snug">Home screen par icon, full screen aur tez khulna.</p>
+            </div>
+            <button onclick="dismissInstallBanner()" class="w-7 h-7 rounded-full bg-[#120409]/80 text-[#f3c6a5] text-xs font-bold shrink-0" aria-label="Band karo">✕</button>
+          </div>
+          <button onclick="installToHome()" class="mt-3 w-full py-2.5 rounded-xl bg-[#5efce8] text-[#120409] font-extrabold text-xs active:scale-95 transition">📲 Install App</button>
+          <p id="installSteps" class="hidden mt-2 text-[11px] text-[#fbf3f5]/75 leading-relaxed"></p>
+        </div>
+
+        <!-- Share App -->
+        <button onclick="shareApp()" class="w-full wine-glass rounded-2xl py-3 px-4 flex items-center justify-center gap-2 text-xs font-extrabold text-[#f3c6a5] active:scale-95 transition">
+          📤 Dost ko PresentX ka link bhejo
+        </button>
 
         <!-- 60-DAY EXAM COUNTDOWN BANNER -->
         <div class="exam-hero rounded-3xl p-4 relative overflow-hidden">
@@ -688,6 +708,7 @@
               <p id="scratchPrizeDesc" class="text-[11px] text-[#fbf3f5]/75 mt-0.5">Protects your streak on emergency days!</p>
             </div>
             <canvas id="scratchCanvas"></canvas>
+            <div id="scratchLock" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-4 bg-[#120409]/95"><div id="scratchLockEmoji" class="text-3xl mb-1">🔒</div><p id="scratchLockText" class="text-xs font-bold text-white leading-snug"></p></div>
           </div>
 
           <!-- 5-Day Streak Supply Drop Tracker + New Card Button -->
@@ -701,9 +722,7 @@
                 <div id="crateProgressBar" class="h-full bg-gradient-to-r from-[#f3c6a5] to-[#10b981]" style="width: 40%"></div>
               </div>
             </div>
-            <button onclick="resetScratchCard(true)" class="shrink-0 px-3 py-2 rounded-xl bg-[#5efce8] text-[#120409] font-extrabold text-[11px] active:scale-95 transition">
-              ✨ New Card (Test)
-            </button>
+            <span class="shrink-0 px-3 py-2 rounded-xl bg-[#5efce8]/15 text-[#5efce8] font-extrabold text-[11px] text-center leading-tight">1 card<br/>per day</span>
           </div>
 
           <!-- Streak Freeze Shield Inventory -->
@@ -890,7 +909,7 @@
     </div>
 
     <!-- ==================== MODAL: EDIT EXAM DATE ==================== -->
-    <div id="examModal" class="hidden fixed inset-0 z-[75] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="examModal" class="hidden fixed inset-0 z-[75] bg-black/75 flex items-center justify-center p-4">
       <div class="w-full max-w-[360px] wine-hero rounded-3xl p-5 border border-[#f3c6a5]/30 space-y-3.5">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-extrabold text-white">Edit Exam Countdown</h3>
@@ -911,7 +930,7 @@
     </div>
 
     <!-- ==================== MODAL: PIN TO PHONE HOME SCREEN ==================== -->
-    <div id="pinModal" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div id="pinModal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-end sm:items-center justify-center p-3">
       <div class="w-full max-w-[400px] max-h-[88vh] overflow-y-auto wine-hero rounded-3xl p-5 border border-[#5efce8]/35 space-y-4">
         <div class="flex items-center justify-between">
           <div>
@@ -919,6 +938,14 @@
             <h3 class="text-base font-extrabold text-white">Pin Streak to Phone Screen</h3>
           </div>
           <button onclick="closePinModal()" class="w-8 h-8 rounded-full bg-[#120409]/80 text-[#f3c6a5] font-bold">✕</button>
+        </div>
+
+        <!-- Option 0: Install app icon -->
+        <div class="bg-[#120409]/75 rounded-2xl p-3.5 border border-[#5efce8]/35 space-y-2">
+          <h4 class="text-xs font-extrabold text-white">Add App Icon to Home Screen</h4>
+          <p id="installHint" class="text-[11px] text-[#fbf3f5]/70 leading-relaxed">PresentX ka icon seedha home screen par laane ke liye neeche dabao.</p>
+          <button onclick="installToHome()" class="w-full py-2.5 rounded-xl bg-[#5efce8] text-[#120409] font-extrabold text-xs active:scale-95 transition">📲 Add to Home Screen</button>
+          <button onclick="shareApp()" class="w-full py-2.5 rounded-xl bg-[#1f0710] border border-[#f3c6a5]/30 text-[#f3c6a5] font-bold text-xs active:scale-95 transition">📤 Share App Link</button>
         </div>
 
         <!-- Option 1: Live Widget Mode -->
@@ -962,7 +989,7 @@
     </div>
 
     <!-- ==================== MODAL: REWARD CELEBRATION ==================== -->
-    <div id="rewardModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="rewardModal" class="hidden fixed inset-0 z-[80] bg-black/75 flex items-center justify-center p-4">
       <div class="w-full max-w-[340px] wine-hero rounded-3xl p-6 text-center border border-[#5efce8]/45 shadow-[0_0_40px_rgba(94,252,232,0.22)]">
         <div id="rewardModalEmoji" class="text-5xl mb-3">🎉</div>
         <p id="rewardModalTag" class="text-[10px] font-bold uppercase tracking-widest text-[#5efce8] mb-1">REWARD UNLOCKED</p>
@@ -976,7 +1003,7 @@
 
     <!-- ==================== TOAST NOTIFICATION ==================== -->
     <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] w-[90%] max-w-[380px] pointer-events-none opacity-0 transition-all duration-300 -translate-y-4">
-      <div class="bg-[#1f0710]/95 border border-[#5efce8]/45 text-[#fbf3f5] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 backdrop-blur-md">
+      <div class="bg-[#1f0710]/95 border border-[#5efce8]/45 text-[#fbf3f5] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5">
         <span id="toastIcon" class="text-base">✨</span>
         <span id="toastMsg" class="text-xs font-semibold leading-snug">Notification</span>
       </div>
@@ -1582,6 +1609,56 @@
     /*************************************************************************
      * 8. PIN TO PHONE HOME SCREEN (LIVE WIDGET + 1080x1920 PNG WALLPAPER)
      *************************************************************************/
+    let deferredInstall = null;
+    const IS_STANDALONE = () => window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true || document.referrer.startsWith('android-app://');
+    function refreshInstallBanner() {
+      const b = document.getElementById('installBanner');
+      if (!b) return;
+      let dismissed = false;
+      try { dismissed = localStorage.getItem('presentx_install_dismissed') === '1'; } catch (e) {}
+      b.classList.toggle('hidden', IS_STANDALONE() || dismissed);
+    }
+    function dismissInstallBanner() {
+      try { localStorage.setItem('presentx_install_dismissed', '1'); } catch (e) {}
+      refreshInstallBanner();
+    }
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; try { localStorage.removeItem('presentx_install_dismissed'); } catch (x) {} refreshInstallBanner(); });
+    window.addEventListener('appinstalled', () => { deferredInstall = null; refreshInstallBanner(); showToast('PresentX install ho gaya! Home screen / app drawer me dekho.', '✅'); });
+    function getAppLink() {
+      let u = window.location.href.split('?')[0].split('#')[0].replace(/index\.html$/, '');
+      if (!/^https?:/.test(u)) u = 'https://nikhilguptaasarganj921-lab.github.io/';
+      return u;
+    }
+    async function shareApp() {
+      const url = getAppLink();
+      const text = 'PresentX: library attendance, streak, study timer aur rewards wala app. Yahan se install karo:';
+      try {
+        if (navigator.share) { await navigator.share({ title: 'PresentX', text, url }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Link copy ho gaya: ' + url, '📋');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = url; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('Link copy ho gaya!', '📋'); } catch (x) { showToast(url, '🔗'); }
+        document.body.removeChild(ta);
+      }
+    }
+    function installToHome() {
+      if (IS_STANDALONE()) { showToast('App pehle se installed hai.', '✅'); return; }
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        deferredInstall.userChoice.finally(() => { deferredInstall = null; refreshInstallBanner(); });
+        return;
+      }
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const msg = ios
+        ? '<b>iPhone:</b> Safari me neeche <b>Share ⬆️</b> dabao → <b>Add to Home Screen</b> → Add.'
+        : '<b>Android:</b> Chrome me upar <b>⋮ menu</b> dabao → <b>Install app</b> ya <b>Add to Home screen</b> → Install.';
+      ['installSteps', 'installHint'].forEach(id => { const el = document.getElementById(id); if (el) { el.innerHTML = msg; el.classList.remove('hidden'); } });
+      showToast(ios ? 'Share → Add to Home Screen' : 'Chrome ⋮ → Install app', '📲');
+    }
     function openPinModal() { document.getElementById('pinModal').classList.remove('hidden'); }
     function closePinModal() { document.getElementById('pinModal').classList.add('hidden'); }
 
@@ -1694,12 +1771,25 @@
       ctx.font = '600 30px Inter, sans-serif';
       ctx.fillText('"60 days of deep focus can change your entire life."', W / 2, 1580);
 
-      const link = document.createElement('a');
-      link.download = `library-grind-streak-${streak}d.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      SoundFX.playChime();
-      showToast('High-res 1080×1920 Streak Wallpaper downloaded!', '🖼️');
+      const fname = `presentx-streak-${streak}d.png`;
+      canvas.toBlob(async blob => {
+        if (!blob) { showToast('Wallpaper nahi ban paya, dobara try karo.', '⚠️'); return; }
+        const file = new File([blob], fname, { type: 'image/png' });
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'PresentX Streak Wallpaper' });
+            showToast('Share menu se "Save image" / wallpaper chuno.', '🖼️');
+            return;
+          }
+        } catch (err) { if (err && err.name === 'AbortError') return; }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = fname; link.href = url;
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        SoundFX.playChime();
+        showToast('Wallpaper download ho gaya (Downloads folder).', '🖼️');
+      }, 'image/png');
     }
 
     function copyMacroDroidSnippet() {
@@ -1773,6 +1863,7 @@
         drawSpinWheel();
         renderRewardsTab();
         initScratchCanvasIfNeeded();
+        updateScratchLock();
       }
       if (tabName === 'history') renderHistoryTab();
       if (tabName === 'home') renderHomeTab();
@@ -1822,7 +1913,7 @@
             showToast(`Outside Library radius (${dist}m away, max ${radius}m).`, '🚫');
           }
         },
-        () => showToast('GPS permission denied.', '⚠️'),
+        err => showToast(err && err.code === 2 ? 'GPS signal nahi mila. Phone ki Location ON karo.' : err && err.code === 3 ? 'GPS slow hai, bahar/khuli jagah try karo.' : 'Location blocked hai. Chrome → Site settings → Location → Allow karo.', '⚠️'),
         { enableHighAccuracy: true, timeout: 10000 }
       );
     }
@@ -1877,7 +1968,7 @@
       if (!navigator.geolocation) { updateAutoStatus('GPS supported nahi hai'); return; }
       autoWatchId = navigator.geolocation.watchPosition(
         onAutoPosition,
-        err => updateAutoStatus(err.code === 1 ? 'Location permission allow karo' : 'GPS signal nahi mila'),
+        err => updateAutoStatus(err.code === 1 ? 'Location blocked — Chrome Site settings me Allow karo' : 'GPS signal nahi mila'),
         { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 }
       );
     }
@@ -2265,6 +2356,10 @@
       document.getElementById('scratchPctBadge').textContent = `${pct}% Scratched`;
 
       if (pct >= 45 && !scratchRevealed) {
+        const todayK = toDateKey(new Date());
+        if (appState.lastScratchDate === todayK || !isDayPresent(todayK)) { isScratching = false; SoundFX.stopScratch(); return; }
+        appState.lastScratchDate = todayK;
+        appState.lastScratchTitle = currentScratchPrize.title;
         scratchRevealed = true;
         isScratching = false;
         SoundFX.stopScratch();
@@ -2293,6 +2388,7 @@
 
       const start = e => {
         if (scratchRevealed) return;
+        { const tk = toDateKey(new Date()); if (appState.lastScratchDate === tk || !isDayPresent(tk)) { updateScratchLock(); return; } }
         e.preventDefault();
         SoundFX.init();
         isScratching = true;
@@ -2588,7 +2684,7 @@
           showToast('Library GPS coordinates saved!', '📍');
           initAutoAttendance();
         },
-        () => showToast('GPS permission denied.', '⚠️'),
+        err => showToast(err && err.code === 2 ? 'GPS signal nahi mila. Phone ki Location ON karo.' : err && err.code === 3 ? 'GPS slow hai, bahar/khuli jagah try karo.' : 'Location blocked hai. Chrome → Site settings → Location → Allow karo.', '⚠️'),
         { enableHighAccuracy: true, timeout: 10000 }
       );
     }
@@ -2657,7 +2753,25 @@
       }, 3000);
     }
 
+    function updateScratchLock() {
+      const lock = document.getElementById('scratchLock');
+      if (!lock) return;
+      const today = toDateKey(new Date());
+      let msg = '', emo = '🔒';
+      if (scratchRevealed) { lock.classList.add('hidden'); return; }
+      if (appState.lastScratchDate === today) {
+        emo = '🎁';
+        msg = `Aaj ka card khul chuka hai${appState.lastScratchTitle ? ': ' + appState.lastScratchTitle : ''}. Naya card kal milega.`;
+      } else if (!isDayPresent(today)) {
+        msg = 'Scratch card unlock karne ke liye pehle aaj ki attendance poori karo (Today Done).';
+      }
+      lock.classList.toggle('hidden', !msg);
+      document.getElementById('scratchLockEmoji').textContent = emo;
+      document.getElementById('scratchLockText').textContent = msg;
+    }
+
     function renderAll() {
+      try { updateScratchLock(); } catch (e) {}
       renderHeaderAndPills();
       renderHomeTab();
       updateExamCountdownTick();
@@ -2671,6 +2785,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       renderNavCurve(50);
+      refreshInstallBanner();
       renderAll();
       drawSpinWheel();
       document.querySelectorAll('.appUrlSlot').forEach(e => e.textContent = window.location.href.split('?')[0]);
@@ -2684,6 +2799,7 @@
       if (params.get('action')) { setArmed(params.get('action') !== 'mark'); history.replaceState(null, '', window.location.pathname); }
 
       setInterval(() => {
+        if (document.hidden) return;
         updateSessionTick();
         updateExamCountdownTick();
       }, 1000);
